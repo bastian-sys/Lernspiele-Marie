@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pips Brighton-Reise</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Englisch">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful seaside trip with a friendly red panda guide – short German instructions, English tasks
+   IDEA: the row of colourful beach huts on Brighton's seafront – every hut is one topic of the English test
+   PICTURE: seafront scene with pier, sea and nine huts that fill with colour as Marie levels up
+   COLOUR and TYPE: sea teal, warm sand, candy hut colours, red-panda orange; Fredoka titles, Nunito text
+   LAYOUT: scene on top, hut tiles in a grid; inside a station one calm task column */
+:root{--bg:#fff7ec;--card:#ffffff;--ink:#23313d;--mut:#66707a;--line:#ecdcc6;--sea:#1d8fa3;--sea2:#dff2f4;--sky1:#bfe8f1;--sky2:#fff3df;--sand:#f3dfbd;--hut0:#ece4d6;--hut1:#d9cfbf;--hutl:#c8b9a3;--roof:#fffaf2;--door:#ffffff;--panda:#d9572b;--ok:#1f8a5b;--okbg:#e3f6ec;--no:#c23b4a;--nobg:#fde8ea;--warn:#8a5a00;--warnbg:#fff3d6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10283a;--card:#183447;--ink:#f3ead9;--mut:#a9b8c2;--line:#2c4a5e;--sea:#1b7d90;--sea2:#173f4f;--sky1:#0d2236;--sky2:#26445a;--sand:#3b3a35;--hut0:#2b4658;--hut1:#34546a;--hutl:#46677c;--roof:#e9e0d0;--door:#10283a;--ok:#6fdca6;--okbg:#173f33;--no:#ff9aa4;--nobg:#45222a;--warn:#ffd27a;--warnbg:#45391c}}
+:root[data-theme=dark]{--bg:#10283a;--card:#183447;--ink:#f3ead9;--mut:#a9b8c2;--line:#2c4a5e;--sea:#1b7d90;--sea2:#173f4f;--sky1:#0d2236;--sky2:#26445a;--sand:#3b3a35;--hut0:#2b4658;--hut1:#34546a;--hutl:#46677c;--roof:#e9e0d0;--door:#10283a;--ok:#6fdca6;--okbg:#173f33;--no:#ff9aa4;--nobg:#45222a;--warn:#ffd27a;--warnbg:#45391c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:24px}h3{font-size:19px}
+button{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+.hero{background:var(--sea2);padding:22px max(4vw,14px) 0}
+.hero .in{max-width:1000px;margin:0 auto}
+.hero p{margin:6px 0 12px;font-size:18px}
+.scene{display:block;width:100%;height:auto;max-height:340px}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;background:var(--panda);color:#fff;font-weight:800;cursor:pointer;font-size:17px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sea{background:var(--sea)}
+.btn.big{font-size:19px;padding:14px 28px}
+.btn:focus-visible,.opt:focus-visible,.tile:focus-visible,.chip:focus-visible,.tok:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
+.tile{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;min-height:92px}
+.tile .hut{width:42px;flex:none}
+.tile b{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;display:block}
+.tile small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+.pr{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pr em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.bar{flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden;display:block}
+.bar i{display:block;height:100%;background:var(--c,var(--panda));border-radius:6px;transition:width .4s}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+.tile.ex{background:var(--panda);color:#fff;border-color:var(--panda)}.tile.ex small{color:#ffe6d9}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:22px;color:var(--mut);font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px max(4vw,14px)}
+.top h2{flex:1;font-size:21px}
+.top .back{min-height:44px;padding:8px 14px;font-size:16px}
+.stars{font-weight:800;white-space:nowrap;color:var(--panda)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px}
+.rule{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--c,var(--panda));border-radius:16px;padding:10px 16px;margin-top:6px}
+.rule summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}
+.rule ul{margin:6px 0;padding-left:20px}.rule li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700;font-size:15px}
+.chip.on{background:var(--c,var(--panda));border-color:var(--c,var(--panda));color:#1d2730}
+.chip:disabled{opacity:.45;cursor:default}
+.prog{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:15px}
+.prog b{white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:800;background:var(--sea2);border-radius:8px;padding:2px 10px;margin-bottom:8px}
+.q{font-size:18px}.q p{margin:0 0 8px}
+.lead{font-weight:700}
+.muted{color:var(--mut)}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(24px,4vw,32px);font-weight:600;margin:6px 0 4px;line-height:1.2}
+.en{font-family:Fredoka,sans-serif;font-weight:600}
+.eq{font-size:20px;line-height:2.1;margin:6px 0}
+.stmt{font-size:20px;font-weight:700;margin:6px 0}
+.src{font-size:14px;color:var(--mut);margin:0 0 4px}
+.txt{background:var(--sea2);border-radius:14px;padding:12px 16px;max-height:260px;overflow:auto;font-size:17px;margin:4px 0 10px}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;min-height:52px;text-align:left;cursor:pointer;font-size:18px;font-weight:700}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--no);background:var(--nobg);opacity:.8}
+.opts.two{grid-template-columns:1fr 1fr}
+input.in,textarea{font:inherit;font-size:19px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-height:46px}
+input.in{width:auto;max-width:100%}
+input.in.right{border-color:var(--ok);background:var(--okbg)}input.in.wrong{border-color:var(--no);background:var(--nobg)}
+textarea{width:100%;min-height:200px;line-height:1.5;margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.msg{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:10px 14px;margin-top:12px;font-size:17px}
+.msg svg{width:40px;height:36px;flex:none}
+.msg.ok{background:var(--okbg)}.msg.no{background:var(--nobg)}.msg.warn{background:var(--warnbg)}.msg.up{background:var(--sea2);font-weight:700}
+.msg ul{margin:4px 0;padding-left:20px}.msg li{margin:3px 0}
+.say{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.ans,.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border-radius:14px}
+.ans{border:2px dashed var(--line);margin-top:10px}
+.tok{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:46px;font-size:18px;font-weight:700;cursor:pointer}
+.ans .tok{background:var(--sea2)}
+.nav{margin-top:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.clock{width:170px;height:170px;display:block;margin:6px 0}
+.yes{color:var(--ok);font-weight:800}.nope{color:var(--no);font-weight:800}
+.model{background:var(--sea2);border-radius:14px;padding:12px 16px;margin-top:12px}
+.stat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border-bottom:0}
+.words{columns:2;column-gap:20px;margin:8px 0;padding-left:20px}
+@media(max-width:600px){.opts.two{grid-template-columns:1fr}.words{columns:1}.eq{font-size:18px}.stat{grid-template-columns:1fr auto}.stat .bar{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pip" viewBox="0 0 100 90"><circle cx="20" cy="22" r="16" fill="#d9572b"/><circle cx="20" cy="23" r="8" fill="#fff4e6"/><circle cx="80" cy="22" r="16" fill="#d9572b"/><circle cx="80" cy="23" r="8" fill="#fff4e6"/><ellipse cx="50" cy="50" rx="41" ry="35" fill="#d9572b"/><ellipse cx="33" cy="35" rx="8" ry="5" fill="#fff4e6"/><ellipse cx="67" cy="35" rx="8" ry="5" fill="#fff4e6"/><ellipse cx="50" cy="65" rx="23" ry="17" fill="#fff4e6"/><path d="M33 52q-3 10 5 19M67 52q3 10-5 19" stroke="#8a2f17" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="35" cy="47" r="5.5" fill="#2a1a14"/><circle cx="65" cy="47" r="5.5" fill="#2a1a14"/><circle cx="37" cy="45" r="1.8" fill="#fff"/><circle cx="67" cy="45" r="1.8" fill="#fff"/><ellipse cx="50" cy="59" rx="6" ry="4" fill="#2a1a14"/><path d="M44 67q6 5 12 0" stroke="#2a1a14" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol></svg>
+<div id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uniq=a=>[...new Set(a)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const GOAL=6;
+const ST=['vok','hes','can','has','pos','zeit','lese','hoer','schreib'];
+const META={
+vok:{n:'Wörter-Strand',s:'Vokabeln Unit 1C bis 2A',c:'#ff8fb5'},
+hes:{n:'He-she-it-Hütte',s:'Simple present: das s muss mit',c:'#ffc94a'},
+can:{n:'Can-Café',s:'can und can’t',c:'#5ccfa8'},
+has:{n:'Have-has-Haus',s:'have oder has?',c:'#8ab8ff'},
+pos:{n:'Apostroph-Ecke',s:'’s oder s’ – wem gehört’s?',c:'#c9a3ff'},
+zeit:{n:'Uhrturm',s:'Zahlen, Telefon, Adresse, Uhrzeit',c:'#ffa36b'},
+lese:{n:'Lese-Leuchtturm',s:'Texte verstehen: true or false?',c:'#6fd0e0'},
+hoer:{n:'Hör-Muschel',s:'Zuhören und verstehen',c:'#f4a9d6'},
+schreib:{n:'Schreib-Werkstatt',s:'Sätze bauen, Texte schreiben',c:'#b6e36b'}};
+const RULE={
+vok:'<ul><li>Wähle ein Wortpaket oder „Alle“.</li><li>Stufe 1: Englisch → Deutsch auswählen. Stufe 2: Deutsch → Englisch auswählen. Stufe 3: das englische Wort selbst schreiben.</li><li>Das Paket „Rechtschreib-Fallen“ übt Wörter, bei denen man sich leicht verschreibt.</li><li>Wörter, die du falsch hattest, landen in „Meine Problemwörter“ und kommen öfter dran.</li><li><b>Ziel:</b> Ein Wort <b>sitzt</b>, wenn du es auf Stufe 3 beim ersten Versuch richtig schreibst. Schaffst du alle Wörter eines Pakets, ist das Paket komplett!</li></ul>',
+hes:'<ul><li><b>I / you / we / they play</b> – kein s!</li><li><b>he / she / it plays</b> – „He, she, it – das s muss mit!“ Auch <b>my brother</b>, <b>Mum</b>, <b>Zane</b> = he/she.</li><li>Schreibung: <b>watch → watches</b>, finish → finishes, teach → teaches, <b>go → goes</b>, <b>do → does</b>, <b>try → tries</b>, aber play → plays, <b>have → has</b>.</li><li>Aussprache: walks [s], comes [z], watches [ɪz].</li></ul>',
+can:'<ul><li><b>can / can’t</b> ist bei allen gleich: I can, she can – nie „cans“.</li><li>Danach kommt das Verb ohne to und ohne s: <b>She can swim.</b></li><li><b>can</b> und Verb stehen direkt zusammen: <b>I can play the guitar a little bit.</b></li><li>Frage: <b>Can you swim?</b> – Yes, I can. / No, I can’t.</li><li>Sprachen schreibt man groß: Polish, French, German.</li></ul>',
+has:'<ul><li><b>I / you / we / they have</b></li><li><b>he / she / it has</b></li><li>Auch Dinge sind „it“: <b>My room has</b> two windows. <b>Our house has</b> a garden.</li></ul>',
+pos:'<ul><li>Einzahl: <b>Zane’s guitar</b>, my brother’s bike (’s).</li><li>Mehrzahl mit s: <b>my parents’ car</b>, the Adebayos’ house (nur ’).</li><li>Normale Mehrzahl ohne Besitz hat <b>keinen</b> Apostroph: two sisters, on Mondays.</li><li>the girl’s room = ein Mädchen · the girls’ room = mehrere Mädchen</li></ul>',
+zeit:'<ul><li>40 = <b>forty</b> (ohne u!), 14 = fourteen, 24 = <b>twenty-four</b> (mit Bindestrich), 100 = a hundred.</li><li>Telefonnummern: 0 sagt man <b>O</b> [əʊ], zwei gleiche Ziffern <b>double</b>: 0166 = O one double six.</li><li>Adresse in Großbritannien: Hausnummer zuerst – <b>4 New Street</b>.</li><li>Uhrzeit: <b>quarter past</b> (Viertel nach), <b>half past eight</b> (halb <u>neun</u>!), <b>quarter to</b> (Viertel vor).</li><li><b>am</b> = morgens/vormittags, <b>pm</b> = nachmittags/abends. Nie mit o’clock: at 4 pm.</li></ul>',
+lese:'<ul><li>Lies den Satz und entscheide: <b>true</b> oder <b>false</b>?</li><li>Ist er false, wählst du danach die richtige Information.</li><li>Bei den Buchtexten steht die Seite dabei – schlag ruhig nach!</li><li>Ab Stufe 2 kommen neue Texte, so wie in der Arbeit.</li></ul>',
+hoer:'<ul><li>Tippe auf „Anhören“. Du kannst so oft hören, wie du willst. „Langsam“ spricht langsamer.</li><li>Achte auf Zahlen (thirteen oder thirty?), Uhrzeiten und Namen.</li><li>Kein Ton? Öffne das Spiel in Safari und mach den Ton am iPad an.</li></ul>',
+schreib:'<ul><li><b>Satz-Baukasten:</b> Tippe die Wörter in der richtigen Reihenfolge an. Zeitangaben stehen meist am Ende oder ganz vorne.</li><li><b>Fehlerdetektiv:</b> Finde den richtigen Satz.</li><li><b>Freies Schreiben:</b> Schreib einen Text wie in der Arbeit. Pip gibt dir Tipps.</li></ul>'};
+
+/* ---------- state ---------- */
+const KEY='pip-brighton-v1';
+const freshSt=()=>({lvl:1,top:1,pp:[0,0,0],g:0,n:0,ok:0});
+function fresh(){const st={};ST.forEach(k=>st[k]=freshSt());return {name:'',stars:0,st,bad:{},best:-1,sound:true,deck:'all',mode:'bau',pr:0,drafts:{},done:{},known:{}}}
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object'){const st=S.st;S={...S,...d,st};ST.forEach(k=>{st[k]={...freshSt(),...((d.st||{})[k]||{})}})}}catch(e){}
+const SEED={"name":"","stars":176,"st":{"vok":{"lvl":3,"top":3,"pp":[6,6,6],"g":2,"n":92,"ok":73},"hes":{"lvl":3,"top":3,"pp":[6,6,6],"g":2,"n":32,"ok":25},"can":{"lvl":3,"top":3,"pp":[6,6,6],"g":2,"n":20,"ok":19},"has":{"lvl":3,"top":3,"pp":[6,6,4],"g":1,"n":28,"ok":25},"pos":{"lvl":2,"top":2,"pp":[6,2,0],"g":1,"n":31,"ok":16},"zeit":{"lvl":3,"top":3,"pp":[6,6,0],"g":1,"n":27,"ok":16},"lese":{"lvl":3,"top":3,"pp":[6,6,0],"g":1,"n":17,"ok":12},"hoer":{"lvl":3,"top":3,"pp":[6,6,1],"g":1,"n":20,"ok":15},"schreib":{"lvl":3,"top":3,"pp":[6,6,1],"g":1,"n":17,"ok":16}},"bad":{"page":1,"Sunday":3,"special":1,"(to) tell":4,"(to) read out":2,"favourite":2,"just":1,"complete":1,"What's he like?":1,"(to) bring":1,"minute":1,"men":1},"best":17,"sound":true,"deck":"u2","mode":"bau","pr":0,"drafts":{},"done":{},"known":{"PE":1,"idea":1,"Good night.":1,"robot":1,"near":1,"(to) open":1,"grounds":1,"twelve":1,"technology":1,"kitchen":1,"Wednesday":1,"friend":1,"hundred":1,"table":1,"very":1,"breakfast":1,"school":1,"exercise book":1,"little":1,"library":1,"silly":1,"theatre":1,"(to) be lucky":1,"science":1,"(to) have dinner":1,"(to) start":1,"friendly":1,"stepsister":1,"(to) stay":1,"Have a go!":1,"zero":1,"box":1,"dark":1,"scared":1,"(to) take":1,"noise":1,"every day":1,"the gist":1,"dinner":1}};
+{let had=false;try{had=!!localStorage.getItem(KEY)}catch(e){}if(!had)adopt(JSON.parse(JSON.stringify(SEED)))}
+const encS=()=>'PB1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+function decS(c){c=String(c).replace(/\s+/g,'');if(!c.startsWith('PB1:'))return null;try{const d=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));return d&&d.st&&typeof d.stars==='number'?d:null}catch(e){return null}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()};
+/* online backup: one shared progress document */
+let DBREF=null,dbBusy=false,dbDirty=false,dbTimer=null;
+const score=x=>x&&x.st?(x.stars||0)+Object.values(x.st).reduce((a,v)=>a+((v&&v.n)||0),0):-1;
+function adopt(d){const st={};ST.forEach(k=>st[k]={...freshSt(),...((d.st||{})[k]||{})});S={...fresh(),...d,st};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function push(){if(!DBREF)return;dbDirty=true;clearTimeout(dbTimer);dbTimer=setTimeout(flush,1500)}
+async function flush(){if(!DBREF||dbBusy||!dbDirty)return;dbBusy=true;dbDirty=false;
+ try{await DBREF.set({json:JSON.stringify(S),at:Date.now()})}catch(e){if(!e||e.code==='unavailable'||e.code==='resource_exhausted')dbDirty=true;else if(['revoked','not_granted','capability_disabled','capability_removed'].includes(e.code))DBREF=null}
+ dbBusy=false;if(dbDirty)dbTimer=setTimeout(flush,4000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dbDirty){clearTimeout(dbTimer);flush()}});
+(async()=>{try{if(!window.claude||!window.claude.use)return;const db=await window.claude.use('db');if(!db)return;const ref=db.doc('progress/main');
+ let snap;try{snap=await ref.get()}catch(e){await new Promise(r=>setTimeout(r,800+Math.random()*800));snap=await ref.get()}
+ let r=null;if(snap.exists){try{r=JSON.parse(snap.data().json)}catch(e){}}
+ DBREF=ref;
+ if(r&&score(r)>score(S)){adopt(r);if(app.querySelector('.hero'))home()}
+ else if(score(S)>score(r)){dbDirty=true;flush()}
+ const f=app.querySelector('.store');if(f)f.textContent='Fortschritt wird online gespeichert.'}catch(e){}})();
+
+/* ---------- sound & speech ---------- */
+let AC=null;
+function beep(ok){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);const t=AC.currentTime;
+ if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.09)}else{o.frequency.setValueAtTime(260,t);o.frequency.setValueAtTime(200,t+.1)}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.15,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.start(t);o.stop(t+.27)}catch(e){}}
+const TTS={ok:'speechSynthesis' in window,voice:null};
+function pickVoice(){try{const vs=speechSynthesis.getVoices();TTS.voice=vs.find(v=>v.lang==='en-GB'&&/Serena|Kate|Martha|Stephanie|Google UK English Female/i.test(v.name))||vs.find(v=>v.lang==='en-GB'||v.lang==='en_GB')||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+if(TTS.ok){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function speak(t,slow){if(!TTS.ok)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(TTS.voice)u.voice=TTS.voice;u.rate=slow?0.6:0.88;speechSynthesis.speak(u);return true}catch(e){return false}}
+
+/* ---------- answer checking ---------- */
+const CAPW=/^(I|I'm|I've|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mondays|Tuesdays|Wednesdays|Thursdays|Fridays|Saturdays|Sundays|English|German|French|Polish|Spanish|Britain|British|Brighton|London|Germany|England|Miss|Mr|Mrs|ICT|PE|Lily|Zane|Alice|Noah|Sunita|Jake|Hugo)$/;
+function norm(s){return String(s).replace(/[’‘`´]/g,"'").replace(/,/g,' ').replace(/\s+/g,' ').trim().replace(/\s*[.!?]+$/,'').trim()}
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+const stripTo=s=>s.replace(/^\(?to\)?\s+/i,'');
+function cmp(val,f){let v=norm(val);if(f.voc)v=stripTo(v);let best='no';
+ for(const raw of f.acc){let a=norm(raw);if(f.voc)a=stripTo(a);
+  const v0=v;if(f.voc&&!/^(the|an?)\s/i.test(a))v=v.replace(/^(the|an?)\s+/i,'');
+  if(v===a)return 'ok';
+  if(v.toLowerCase()===a.toLowerCase()){const aw=a.split(' '),vw=v.split(' ');
+   if(aw.some((w,i)=>CAPW.test(w.replace(/[^A-Za-z']/g,'').replace(/'s$/,''))&&vw[i]!==w))return 'case';
+   return 'ok'}
+  const vl=v.toLowerCase(),al=a.toLowerCase();
+  if(vl.replace(/-/g,' ')===al.replace(/-/g,' '))best='hyph';
+  else if(f.voc&&vl&&al.includes(' ')&&(al.endsWith(' '+vl)||al.startsWith(vl+' ')||al.endsWith(' '+v0.toLowerCase())))best='part';
+  else if(best==='no'&&al.length>3&&lev(vl,al)===1)best='near';v=v0}
+ return best}
+const SPECIAL={case:'Fast! Achte auf die Großschreibung: <b>I</b>, Wochentage, Sprachen und Namen schreibt man groß.',near:'Ganz knapp! Ein Buchstabe stimmt noch nicht.',hyph:'Fast! Zahlen wie <b>twenty-four</b> schreibt man mit Bindestrich.',part:'Fast! Da fehlt noch ein Wort.'};
+const PRAISE=['Super!','Klasse!','Richtig!','Toll gemacht!','Genau!','Prima!','Stark!','Well done!','Great!','Yes!'];
+const pipSvg='<svg viewBox="0 0 100 90" aria-hidden="true"><use href="#pip"/></svg>';
+const msg=(k,h)=>`<div class="msg ${k}">${pipSvg}<div>${h}</div></div>`;
+
+/* ---------- vocabulary ---------- */
+const V={
+c1:{n:'Unit 1C',w:[["another","ein(e) andere(r, s); noch ein(e)"],["joke","der Witz"],["funny","witzig, komisch"],["You're right.","Du hast Recht.",["You are right"]],["You're wrong.","Du hast Unrecht.",["You are wrong"]],["(to) play the guitar","Gitarre spielen"],["amazing","erstaunlich, unglaublich"],["bad","schlecht, schlimm"],["dinner","das Abendessen"],["(to) have breakfast","frühstücken"],["(to) have lunch","zu Mittag essen"],["(to) have dinner","zu Abend essen"],["time","die Zeit; die Uhrzeit"],["soon","bald"],["(to) open","öffnen, aufmachen"],["(to) stay","bleiben"],["idea","die Idee"],["many","viele"],["(to) remember","sich erinnern (an)"],["face","das Gesicht"],["friendly","freundlich"],["my best friend","mein bester Freund / meine beste Freundin"],["a bit","ein bisschen, etwas",["a little","a little bit"]],["mean","gemein"],["(to) laugh","lachen"],["false","falsch (nicht wahr)",["wrong"]],["true","wahr, richtig"],["line","die Zeile"],["character","die Figur (in einer Geschichte)"],["already","schon, bereits"],["story","die Geschichte (Erzählung)"],["kid","das Kind (umgangssprachlich)",["child"]],["(to) make friends","Freunde finden"],["(to) ask","fragen"],["(to) ask a question","eine Frage stellen"],["Have a go!","Versuch’s mal!"],["high","hoch"],["(to) put","legen, stellen, setzen"],["zero","Null",["O"]],["address","die Adresse"],["player","der Spieler / die Spielerin"],["talk","der Vortrag, das Referat"],["detail","die Einzelheit, das Detail"],["partner","der Partner / die Partnerin"],["stepsister","die Stiefschwester"],["stepbrother","der Stiefbruder"],["stepmum","die Stiefmutter",["stepmother"]],["stepdad","der Stiefvater",["stepfather"]],["the main topic","das Hauptthema",["main topic"]],["(to) be good at","gut sein in …",["be good at"]],["first","zuerst, als Erstes"],["speaker","der Sprecher / die Sprecherin"],["the gist","das Wesentliche",["gist"]]]},
+story:{n:'Story: Hugo',w:[["robot","der Roboter"],["Good night.","Gute Nacht."],["complete","komplett, vollständig"],["dark","dunkel"],["box","die Kiste, der Kasten"],["scared","verängstigt, ängstlich"],["(to) answer","antworten, beantworten"],["It's magic.","Es ist Magie.",["It is magic"]],["ready","bereit, fertig"],["(to) tell","erzählen"],["(to) take","nehmen, mitnehmen"],["back","zurück"],["around","um … herum"],["just","nur, bloß"],["silly","albern, blöd"],["toy","das Spielzeug"]]},
+u2:{n:'Unit 2 Anfang',w:[["(to) want to","etwas tun wollen",["want to","want"]],["at nine o'clock","um 9 Uhr",["at 9 o'clock"]],["because","weil"],["half past eight","halb neun"],["playground","der Schulhof"],["early","früh"],["always","immer"],["far","weit (entfernt)"],["(to) bring","(mit-, her)bringen"],["every day","jeden Tag"],["before","bevor"],["(to) go to work","zur Arbeit gehen"],["(to) walk","zu Fuß gehen"],["near","in der Nähe von"],["What's he like?","Wie ist er (so)?",["What is he like"]],["(to) love","lieben, sehr mögen"],["there","da, dort"],["(to) start","anfangen, beginnen"],["noise","der Lärm; das Geräusch",["sound"]],["map","die Landkarte; der Stadtplan"],["helpful","hilfreich"],["grounds","das Gelände (school grounds)",["school grounds"]],["(to) mail","per E-Mail senden",["email","e-mail"]],["lesson","die (Unterrichts-)Stunde"],["(to) take a photo","ein Foto machen"],["timetable","der Stundenplan"],["(to) be in a hurry","es eilig haben"],["minute","die Minute"],["Off we go!","Los geht’s!"],["happy","glücklich, froh"],["(to) be lucky","Glück haben"],["secret","das Geheimnis"],["(to) finish","enden; beenden",["end"]],["(to) wait for","warten auf"],["subject","das (Schul-)Fach",["school subject"]]]},
+u2a:{n:'Unit 2A Schule',w:[["break","die Pause"],["lunch","das Mittagessen"],["except","außer"],["gym","die Turnhalle"],["theatre","das Theater"],["sport","der Sport"],["(to) do sport","Sport treiben"],["assembly hall","die Aula"],["canteen","die Kantine, die Mensa"],["library","die Bibliothek, die Bücherei"],["third","dritte(r, s)"],["sound","der Klang; das Geräusch",["noise"]],["(to) rhyme with","sich reimen auf",["rhyme with","rhyme"]],["group","die Gruppe"],["into the room","ins Zimmer (hinein)"],["out of","aus … heraus"],["(to) sit down","sich hinsetzen"],["(to) find out","herausfinden"],["clever","klug, schlau"],["man","der Mann"],["men","die Männer"],["woman","die Frau"],["women","die Frauen"],["routine","die Routine"],["exact","genau"],["evening","der Abend"],["midnight","die Mitternacht"],["midday","der Mittag",["noon"]],["quarter past ten","Viertel nach zehn"],["quarter to eleven","Viertel vor elf"],["typical","typisch"],["long","lang"],["(to) read out","vorlesen"],["Miss","Anrede für eine Lehrerin"],["(to) wear","tragen (Kleidung)"],["special","besondere(r, s)"],["most subjects","die meisten Fächer"],["often","oft"],["(to) eat","essen"],["food","das Essen"],["also","auch",["too"]],["(to) leave","verlassen"],["(to) end","enden; beenden",["finish"]],["(to) be over","vorbei sein"],["afternoon","der Nachmittag"],["homework","die Hausaufgaben"],["between","zwischen"],["without","ohne"],["(to) try","versuchen, ausprobieren"],["page","die Seite"],["context","der Zusammenhang"]]},
+faecher:{n:'Schulfächer',w:[["art","Kunst"],["design and technology","Design und Technik"],["drama","Schauspiel"],["French","Französisch"],["geography","Erdkunde"],["history","Geschichte (Schulfach)"],["ICT","Informatik"],["maths","Mathe"],["music","Musik"],["PE","Sport (Schulfach)"],["religion","Religion"],["science","Naturwissenschaft"],["German","Deutsch"],["English","Englisch"]]},
+tage:{n:'Tage & Tageszeiten',w:[["Monday","Montag"],["Tuesday","Dienstag"],["Wednesday","Mittwoch"],["Thursday","Donnerstag"],["Friday","Freitag"],["Saturday","Samstag"],["Sunday","Sonntag"],["on Monday","am Montag"],["on Mondays","montags (jeden Montag)"],["in the morning","morgens, am Morgen"],["in the afternoon","nachmittags"],["in the evening","abends"],["at the weekend","am Wochenende"]]},
+home:{n:'Zuhause (für Texte)',w:[["home","das Zuhause"],["house","das Haus"],["flat","die Wohnung"],["living room","das Wohnzimmer"],["bedroom","das Schlafzimmer"],["kitchen","die Küche"],["bathroom","das Badezimmer"],["dining room","das Esszimmer"],["garden","der Garten"],["furniture","die Möbel"],["sofa","das Sofa"],["armchair","der Sessel"],["cupboard","der Schrank"],["shelf","das Regal"],["shelves","die Regale"],["lamp","die Lampe"],["window","das Fenster"],["wall","die Wand"],["door","die Tür"],["clock","die Uhr (Wanduhr)"],["desk","der Schreibtisch"],["chair","der Stuhl"],["behind","hinter"],["in front of","vor"],["next to","neben"]]},
+uni:{n:'Schuluniform',w:[["school uniform","die Schuluniform",["uniform"]],["blazer","der Blazer, das Jackett"],["shirt","das Hemd"],["tie","die Krawatte"],["trousers","die Hose"],["skirt","der Rock"],["pullover","der Pullover",["jumper"]],["shoes","die Schuhe"],["crest","das Wappen"],["stripes","die Streifen"],["white","weiß"],["(to) wear","tragen (Kleidung)"]]},
+fallen:{n:'Rechtschreib-Fallen',typed:true,w:[["geography","Erdkunde"],["science","Naturwissenschaft"],["technology","Technik"],["exercise book","das Schulheft"],["door","die Tür"],["school","die Schule"],["very","sehr"],["little","klein; a little = ein bisschen"],["forty","40 (vierzig)"],["fourteen","14 (vierzehn)"],["hundred","hundert"],["favourite","Lieblings-"],["subject","das Schulfach"],["table","der Tisch"],["kitchen","die Küche"],["friend","der Freund / die Freundin"],["really","wirklich"],["Wednesday","Mittwoch"],["because","weil"],["Polish","Polnisch (Sprache)"],["French","Französisch"],["trousers","die Hose"],["timetable","der Stundenplan"],["library","die Bibliothek"],["breakfast","das Frühstück"],["guitar","die Gitarre"],["eight","8 (acht)"],["twelve","12 (zwölf)"],["fifteen","15 (fünfzehn)"],["fifty","50 (fünfzig)"],["ninety","90 (neunzig)"]]}};
+const DECKS=Object.keys(V);
+const EXAMDECKS=['c1','story','u2','u2a','faecher'];
+const allW=ks=>ks.flatMap(k=>V[k].w);
+function deckWords(d){if(d==='bad'){const b=allW(DECKS).filter(w=>S.bad[w[0]]>0);return b.length>=1?uniqBy(b):allW(['c1','u2','u2a'])}
+ if(d==='all')return allW(['c1','story','u2','u2a','faecher','tage']);return V[d].w}
+function uniqBy(ws){const seen=new Set();return ws.filter(w=>!seen.has(w[0])&&seen.add(w[0]))}
+const accOf=w=>({acc:[w[0],...(w[2]||[])],voc:true});
+let lastW='';
+function vocTask(l,decks){const d=decks?null:S.deck;let pool=decks?allW(decks):deckWords(d);
+ const bad=pool.filter(w=>S.bad[w[0]]>0);let w;
+ const unk=pool.filter(x=>!S.known[x[0]]);
+ for(let g=0;g<8;g++){const r=Math.random();w=(!decks&&bad.length&&r<.3)?pick(bad):(!decks&&unk.length&&r<.85)?pick(unk):pick(pool);if(w[0]!==lastW)break}
+ lastW=w[0];
+ const big=pool.length>=6?pool:allW(DECKS);
+ const typed=l===3||(!decks&&d&&V[d]&&V[d].typed);
+ if(typed){const main=stripTo(w[0]).replace(/[.!?]$/,'');
+  return {type:'in',q:`<p class="lead">Wie heißt das auf Englisch? Schreib es.</p><div class="big">${esc(w[1])}</div>`,line:'{0}',fields:[{...accOf(w),w:14}],w,say:null,sayAfter:w[0],
+   hint:(()=>{const ws=main.split(' '),pat=ws.map(x=>x.charAt(0)+x.slice(1).replace(/[A-Za-z]/g,'_')).join('&nbsp;&nbsp;&nbsp;');return ws.length>1?`Tipp: Es sind <b>${ws.length} Wörter</b>: <span class="en" style="letter-spacing:2px">${esc(pat).replace(/&amp;nbsp;/g,'&nbsp;')}</span>`:`Tipp: So sieht das Wort aus: <span class="en" style="letter-spacing:2px">${esc(pat)}</span>`})(),sol:`Richtig ist: <b class="en">${esc(w[0])}</b>`}}
+ if(l===1){const others=shuffle(big.filter(x=>x[1]!==w[1]&&x[0]!==w[0])).filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i).slice(0,3);
+  return {...mc(`<p class="lead">Was heißt das auf Deutsch?</p><div class="big en">${esc(w[0])}</div>`,w[1],others.map(x=>x[1])),w,sayAfter:w[0]}}
+ const others=shuffle(big.filter(x=>x[0]!==w[0]&&stripTo(x[0])!==stripTo(w[0])&&x[1]!==w[1]&&!(w[2]||[]).includes(stripTo(x[0]))&&!(x[2]||[]).includes(stripTo(w[0])))).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).slice(0,3);
+ return {...mc(`<p class="lead">Wie heißt das auf Englisch?</p><div class="big">${esc(w[1])}</div>`,w[0],others.map(x=>x[0])),w,sayAfter:w[0]}}
+
+/* ---------- helpers for tasks ---------- */
+function mc(q,right,wrongs,o={}){const opts=shuffle(uniq([right,...wrongs]));return {type:'mc',q,opts,ans:opts.indexOf(right),...o}}
+const YES='<span class="yes">✓</span>',NO='<span class="nope">✗</span>';
+
+/* ---------- simple present ---------- */
+const BASE=['play','like','live','eat','watch','go','have','do','make','meet','come','walk','read','love','start','cook','get','wear','take','bring','want','sing','swim','run','sit','say','teach','finish','help','talk','listen','write','ride','drink','sleep','need','know','dance','draw','visit','speak','use','look','work','study','try','wash','fly','tidy','carry','fix','miss','kiss','relax','catch','stay','buy','enjoy','hurry','cry','open','laugh','ask','answer','tell','leave','wait','eat'];
+const third=v=>v==='have'?'has':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':/(s|sh|ch|x|z|o)$/.test(v)?v+'es':v+'s';
+const BSET=new Set(BASE),S3=new Map(BASE.map(v=>[third(v),v]));
+const INV={haves:'have',gos:'go',dos:'do',finishs:'finish',watchs:'watch',teachs:'teach',washs:'wash',trys:'try',studys:'study',flys:'fly',tidys:'tidy',plaies:'play',walkes:'walk',likees:'like',carrys:'carry',fixs:'fix',catchs:'catch',hurrys:'hurry',crys:'cry'};
+const SUB1=['I','You','We','They','My friends','Alice and Lily','My parents'];
+const SUB3=['He','She','My mum','My brother','Zane','Sunita','Our teacher','Jake','My best friend','Grandpa'];
+const VP=[['play','football on Mondays'],['watch','TV in the evening'],['go',"to school at eight o'clock"],['have',"lunch at one o'clock"],['eat','breakfast in the kitchen'],['meet','the guys after school'],['come',"home at four o'clock"],['walk','to school every day'],['do','homework in the afternoon'],['read','a book in bed'],['make','pancakes on Sundays'],['love','computers'],['finish',"school at three o'clock"],['try','a new game'],['like','red pandas'],['live','near the sea'],['wash','the car on Saturdays'],['take','photos at the beach'],['say','hello to Miss Jones'],['ride','a bike to school'],['tidy','the room on Fridays'],['study','for the English test'],['fly','to London in July'],['carry','a big schoolbag']];
+const SPELLV=['watch','teach','finish','wash','go','do','try','fly','study','tidy','carry','have','play','say','stay','buy','fix','catch','kiss','walk','come','eat','like','start','hurry','cry','relax','enjoy'];
+function wrongThird(v){const c=third(v);return uniq([v+'s',v+'es',v.replace(/y$/,'ies'),v.replace(/y$/,'ys'),v==='have'?'haves':v]).filter(x=>x!==c&&x!==v).slice(0,3)}
+const PR={s:['eats','looks','starts','walks','likes','makes','meets','sits','helps','takes','writes','visits','drinks'],z:['comes','goes','has','says','plays','lives','reads','sings','loves','swims','runs','tries','does','listens'],iz:['finishes','teaches','watches','uses','washes','dances','kisses','relaxes','catches']};
+const PRN={s:'[s] wie in „walks“',z:'[z] wie in „comes“',iz:'[ɪz] wie in „watches“'};
+const GAPT=[["I","play","football at ten o'clock."],["My brother","meet","his friend at eleven o'clock."],["We","have","lunch at one o'clock."],["My grandma","come","to our house at three o'clock."],["I","play","a computer game at five o'clock."],["My dad","cook","dinner at six o'clock."],["My sister","watch","TV in the evening."],["My parents","go","for a walk after dinner."],["Our dog","sleep","in the kitchen."],["Mum","finish","work at four o'clock."],["Jake","do","his homework in his room."],["We","eat","pizza on Saturdays."],["Grandpa","try","to fix my bike."],["My friends and I","meet","in the park."]];
+const plural=s=>/^(I|We|You|They|My parents|My friends and I|My friends|Alice and Lily)$/.test(s);
+const FE=[
+["We eat in the kitchen.","We eats in the kitchen.","We eating in the kitchen.","Bei <b>we</b> kein s!"],
+["I play tennis on Mondays.","I plays tennis on Mondays.","I play tennis at Mondays.","Bei <b>I</b> kein s – und Wochentage mit <b>on</b>."],
+["My brother meets his friend at eleven o'clock.","My brother meet his friend at eleven o'clock.","My brother meets his friend in eleven o'clock.","my brother = he → <b>meets</b>."],
+["My grandma comes to our house at three o'clock.","My grandma come to our house at three o'clock.","My grandma comes to our house on three o'clock.","my grandma = she → <b>comes</b>."],
+["We live in Germany.","We lives in Germany.","We live in germany.","Bei <b>we</b> kein s. Länder schreibt man groß."],
+["I like red pandas.","I likes red pandas.","I like red panda's.","Bei <b>I</b> kein s. Mehrzahl ohne Apostroph."],
+["She has a big room.","She haves a big room.","She have a big room.","have → bei she <b>has</b>."],
+["He watches TV in the evening.","He watchs TV in the evening.","He watch TV in the evening.","watch endet auf -ch → <b>watches</b>."],
+["My dad cooks dinner at six o'clock.","My dad cook dinner at six o'clock.","My dad cooks dinner at six o'clock pm.","my dad = he → <b>cooks</b>."],
+["I can play the guitar a little bit.","I can a little bit play the guitar.","I can plays the guitar a little bit.","<b>can</b> und Verb stehen direkt zusammen."],
+["Can you sing in French?","Can you sing in french?","Can you sings in French?","Sprachen schreibt man groß: <b>French</b>."],
+["He can play football.","He can plays football.","He cans play football.","Nach <b>can</b> kommt das Verb ohne s."],
+["My room has two windows.","My room have two windows.","My room haves two windows.","my room = it → <b>has</b>."],
+["This is Lily's bike.","This is Lilys bike.","This is Lilys' bike.","Einzahl: <b>’s</b> → Lily’s."],
+["I have two sisters.","I have two sister's.","I have two sisters'.","Normale Mehrzahl: kein Apostroph."],
+["The teacher teaches maths.","The teacher teachs maths.","The teacher teach maths.","teach endet auf -ch → <b>teaches</b>."],
+["It's 4 pm.","It's 4 o'clock pm.","It's pm 4.","<b>pm</b> und <b>o’clock</b> nie zusammen."],
+["Alice and Lily walk to school.","Alice and Lily walks to school.","Alice and Lily walkes to school.","Alice and Lily = they → kein s."],
+["He goes to school by bus.","He go to school by bus.","He gos to school by bus.","go → <b>goes</b>."],
+["She tries to help.","She trys to help.","She try to help.","Konsonant + y → <b>ies</b>: tries."],
+["I go to my friend's house on Sundays.","I go at Sunday to my friend.","I go to my friends house on Sundays.","Wochentage mit <b>on</b>, die Zeitangabe ans Ende."],
+["My parents' car is red.","My parent's car is red.","My parents car is red.","Mehrere Eltern → <b>parents’</b>."],
+["He does his homework in his room.","He dos his homework in his room.","He do his homework in his room.","do → <b>does</b>."],
+["I have a very big room.","I have a verry big room.","I has a very big room.","<b>very</b> schreibt man mit einem r."],
+["I play tennis.","I play Tennis.","I plays tennis.","Sportarten schreibt man im Englischen klein."]];
+function feMC(){const f=pick(FE);return mc('<p class="lead">Fehlerdetektiv: Welcher Satz ist richtig?</p>',f[0],[f[1],f[2]],{hint:f[3],sol:`Richtig: <b>${esc(f[0])}</b><br>${f[3]}`})}
+function feTyped(list){const f=pick(list||FE);return {type:'in',q:`<p class="lead">Fehlerdetektiv: In diesem Satz steckt ein Fehler. Schreib den Satz richtig.</p><div class="stmt">${esc(f[1])}</div>`,line:'{0}',fields:[{acc:[f[0]],w:30}],hint:f[3],sol:`Richtig: <b>${esc(f[0])}</b><br>${f[3]}`}}
+function hesSentence(typed){const pl=Math.random()<.45,s=pick(pl?SUB1:SUB3),[v,o]=pick(VP),c=pl?v:third(v);
+ const why=pl?`<b>${esc(s)}</b> = I/you/we/they → kein s: <b>${esc(s)} ${c} ${esc(o)}.</b>`:`<b>${esc(s)}</b> = he/she → das s muss mit: <b>${esc(s)} ${c} ${esc(o)}.</b>`;
+ if(!typed)return mc(`<p class="lead">Welche Form passt?</p><div class="eq">${esc(s)} ____ ${esc(o)}.</div>`,c,[pl?third(v):v],{sol:'Richtig: '+why,why});
+ return {type:'in',q:'<p class="lead">Setz das Verb in der richtigen Form ein.</p>',line:`${esc(s)} {0} ${esc(o)}. <span class="muted">(${v})</span>`,fields:[{acc:[c],w:8}],hint:pl?'Ist das I, you, we oder they? Dann kein s.':'Ist das he, she oder it? Dann muss das s mit – achte auf die Schreibung!',sol:'Richtig: '+why}}
+function hesSpell(typed){const v=pick(SPELLV),c=third(v);
+ const rule=v==='have'?'have → has':/[^aeiou]y$/.test(v)?'Konsonant + y → ies':/(s|sh|ch|x|o)$/.test(v)?'Nach s, sh, ch, x und o kommt -es':/y$/.test(v)?'Vokal + y → einfach s':'einfach s anhängen';
+ if(!typed)return mc(`<p class="lead">Wie schreibt man das?</p><div class="eq">he / she / it ____ <span class="muted">(${v})</span></div>`,c,wrongThird(v),{sol:`Richtig: <b>${c}</b> – ${rule}.`,hint:'Tipp: '+rule.replace(/→.*/,'…')});
+ return {type:'in',q:'<p class="lead">Schreib die he/she/it-Form.</p>',line:`${v} → he / she / it {0}`,fields:[{acc:[c],w:8}],hint:'Endet das Verb auf s, sh, ch, x, o oder Konsonant + y?',sol:`Richtig: <b>${c}</b> – ${rule}.`}}
+function hesSound(){const k=pick(['s','z','iz']),w=pick(PR[k]);return mc(`<p class="lead">Wie spricht man das s am Ende aus?</p><div class="big en">${w}</div>`,PRN[k],['s','z','iz'].filter(x=>x!==k).map(x=>PRN[x]),{sayQ:w,sol:`<b>${w}</b> spricht man ${PRN[k]}.`})}
+function hesGap(){const items=shuffle(GAPT).slice(0,5);let line='';const fields=[];
+ items.forEach((it,i)=>{const c=plural(it[0])?it[1]:third(it[1]);line+=`${esc(it[0])} {${i}} ${esc(it[2])} <span class="muted">(${it[1]})</span><br>`;fields.push({acc:[c],w:7})});
+ return {type:'in',q:'<p class="lead">Jacobs Samstag: Setz die Verben richtig ein.</p>',line,fields,hint:'Bei he/she/it (my brother, my dad, Mum …) muss das s mit. Bei I, we, they nicht!',sol:'Richtig: '+items.map(it=>`${esc(it[0])} <b>${plural(it[0])?it[1]:third(it[1])}</b>`).join(' · ')}}
+function hesConj(){const v=pick(['play','watch','go','have','try','live','do','finish']),c=third(v);const P=['I','you','he / she / it','we','you','they'];
+ return {type:'in',q:`<p class="lead">Konjugiere <b class="en">${v}</b> im simple present.</p>`,line:P.map((p,i)=>`${p} {${i}}`).join('<br>'),fields:P.map((p,i)=>({acc:[i===2?c:v],w:7})),hint:'Nur bei he / she / it ändert sich etwas.',sol:P.map((p,i)=>`${p} <b>${i===2?c:v}</b>`).join(' · ')}}
+function hesGen(l){const r=Math.random();
+ if(l===1)return r<.65?hesSentence(false):hesSpell(false);
+ if(l===2)return r<.45?hesSentence(true):r<.7?hesSpell(true):r<.85?hesSound():feMC();
+ return r<.35?hesGap():r<.75?feTyped(FE.filter(f=>/kein s|→|ies|s muss|<b>has/.test(f[3]))):hesConj()}
+
+/* ---------- can ---------- */
+const PEOPLE=[['Alice','she'],['Lily','she'],['Sunita','she'],['Zane','he'],['Noah','he'],['Jake','he']];
+const ACTS=[['play the guitar','Gitarre spielen'],['swim','schwimmen'],['sing a song in Polish','ein Lied auf Polnisch singen'],['use a tablet','ein Tablet benutzen'],['play rugby','Rugby spielen'],['speak French','Französisch sprechen'],['ride a bike','Fahrrad fahren'],['dance','tanzen'],['play football','Fußball spielen'],['spell Brighton','Brighton buchstabieren'],['draw pictures','Bilder malen'],['play basketball','Basketball spielen']];
+function canGen(l){const [P,pr]=pick(PEOPLE),[a,de]=pick(ACTS),y=Math.random()<.5,r=Math.random();
+ if(l===1){
+  if(r<.45)return mc(`<p class="lead">can oder can’t? Schau auf das Zeichen.</p><div class="eq">${P} ____ ${a}. ${y?YES:NO}</div>`,y?'can':"can't",[y?"can't":'can'],{sol:`Richtig: <b>${P} ${y?'can':"can't"} ${a}.</b>`});
+  if(r<.85){const Pr=cap(pr);return mc(`<p class="lead">Welche Kurzantwort passt?</p><div class="eq">Can ${P} ${a}? ${y?YES:NO}</div>`,y?`Yes, ${pr} can.`:`No, ${pr} can't.`,y?[`Yes, ${pr} does.`,`Yes, ${pr} cans.`]:[`No, ${pr} doesn't.`,`No, ${pr} can.`],{hint:'Die Kurzantwort wiederholt <b>can</b> oder <b>can’t</b>.',sol:`Richtig: <b>${y?`Yes, ${pr} can.`:`No, ${pr} can't.`}</b> – ${Pr} ersetzt ${P}.`})}
+  return mc(`<p class="lead">Welche Antwort passt?</p><div class="eq">Can I play your guitar, Zane? – Yes, ____</div>`,'you can.',['I can.','you cans.'],{hint:'Zane spricht mit Lily: Ja, <i>du</i> darfst.',sol:'Richtig: <b>Yes, you can.</b> Mit can fragt man auch um Erlaubnis.'})}
+ if(l===2){
+  if(r<.5){const q=Math.random()<.4;const s=q?`Can ${P} ${a}`:`${P} ${y?'can':"can't"} ${a}`;return ordTaskFrom(s,[],q?'?':'.',q?`Bau die Frage: Kann ${P} ${de}?`:`Bau den Satz: ${P} ${y?'kann':'kann nicht'} ${de}.`)}
+  return {type:'in',q:'<p class="lead">Ergänze die Kurzantwort.</p>',line:`Can ${P} ${a}? ${y?YES:NO}<br>– ${y?'Yes':'No'}, {0} {1}.`,fields:[{acc:[pr],w:4},{acc:y?['can']:["can't",'cannot'],w:5}],hint:`${P} ist ein${pr==='she'?'e Sie':' Er'} → <b>${pr}</b>.`,sol:`Richtig: <b>${y?'Yes':'No'}, ${pr} ${y?'can':"can't"}.</b>`}}
+ if(r<.5){let [Q]=pick(PEOPLE.filter(p=>p[0]!==P));const s1=`${P} can ${a}, but ${Q} can't.`;
+  return {type:'in',q:`<p class="lead">Schreib einen Satz mit <b>can</b>, <b>but</b> und <b>can’t</b>.</p><div class="eq">${a}: ${P} ${YES} · ${Q} ${NO}</div>`,line:'{0}',fields:[{acc:[s1,`${P} can ${a} but ${Q} can't`,`${P} can ${a}, but ${Q} can't ${a}.`,`${P} can ${a}, but ${Q} cannot.`,`${P} can ${a}, but ${Q} cannot ${a}.`],w:30}],hint:`So geht’s: ${P} can …, but ${Q} can’t.`,sol:`Richtig: <b>${esc(s1)}</b>`}}
+ if(r<.8)return {type:'in',q:`<p class="lead">Frag ${P} auf Englisch:</p><div class="big">„Kannst du ${de}?“</div>`,line:'{0}',fields:[{acc:[`Can you ${a}?`,`${P}, can you ${a}?`],w:24}],hint:'Die Frage beginnt mit <b>Can</b> …',sol:`Richtig: <b>Can you ${a}?</b>`};
+ return feTyped(FE.filter(f=>/can/i.test(f[0])))}
+
+/* ---------- have / has ---------- */
+const HP=['I','You','We','They','My parents','Zane and Lily','My friends'],HSP=['He','She','My sister','Alice','My best friend','Our teacher','Jake'],HST=['It','My room','Our house','The school','Our flat'];
+const OP=['a red bike','a guitar','lots of books','a dog','two brothers','a big bed','a new phone'],OT=['two big windows','a blue door','a garden','three bedrooms','a big library','a small kitchen'];
+const HTXT=[[["Hi, I'm Mia. We","have","a small house in Bristol."],["It","has","a green door."],["My sister and I","have","a big room."],["Our room","has","two windows."],["My sister","has","a guitar,"],["and I","have","lots of books."],["Our dog Max","has","a bed in the kitchen."]],[["My name is Leo. I","have","a nice room."],["It","has","a big window."],["My mum","has","a red car."],["My parents","have","a small garden."],["The garden","has","a swing."],["We","have","a cat called Tiger."],["Tiger","has","green eyes."]]];
+function hasGen(l){
+ if(l===3){const t=pick(HTXT);return {type:'in',q:'<p class="lead">Ergänze <b>have</b> oder <b>has</b>.</p>',line:t.map((x,i)=>`${esc(x[0])} {${i}} ${esc(x[2])}`).join(' '),fields:t.map(x=>({acc:[x[1]],w:5})),hint:'he / she / it (auch Dinge und Tiere!) → has. I / you / we / they → have.',sol:t.map(x=>`${esc(x[0])} <b>${x[1]}</b>`).join(' · ')}}
+ const r=Math.random();let s,o,c;
+ if(r<.4){s=pick(HP);o=pick(s==='I'||s==='You'?OP:[...OP,...OT]);c='have'}else if(r<.7){s=pick(HSP);o=pick(OP);c='has'}else{s=pick(HST);o=pick(OT);c='has'}
+ const why=c==='have'?`<b>${esc(s)}</b> = I/you/we/they → <b>have</b>`:`<b>${esc(s)}</b> = he/she/it → <b>has</b>`;
+ if(l===1)return mc(`<p class="lead">have oder has?</p><div class="eq">${esc(s)} ____ ${esc(o)}.</div>`,c,[c==='have'?'has':'have'],{sol:'Richtig: '+why,why});
+ return {type:'in',q:'<p class="lead">Schreib have oder has.</p>',line:`${esc(s)} {0} ${esc(o)}.`,fields:[{acc:[c],w:5}],hint:'Ist es he, she oder it? Auch ein Zimmer oder Haus ist „it“.',sol:'Richtig: '+why}}
+
+/* ---------- possessive ---------- */
+const OWS=[['Zane','Zane'],['Lily','Lily'],['Alice','Alice'],['Sunita','Sunita'],['my brother','meinem Bruder'],['my sister','meiner Schwester'],['the teacher','dem Lehrer'],['Mum','Mama'],['my best friend','meiner besten Freundin']];
+const OWP=[['my parents','meinen Eltern'],['the boys','den Jungen (mehrere)'],['the girls','den Mädchen (mehrere)'],['my grandparents','meinen Großeltern'],['the Adebayos','den Adebayos (Familie)'],['my friends','meinen Freunden'],['the students','den Schülern']];
+const THG=[['guitar','die Gitarre'],['bike','das Fahrrad'],['room','das Zimmer'],['dog','der Hund'],['house','das Haus'],['phone','das Handy'],['bag','die Tasche'],['car','das Auto']];
+const NUMN=[['girl','ein Mädchen','mehrere Mädchen'],['boy','ein Junge','mehrere Jungen'],['sister','eine Schwester','mehrere Schwestern'],['student','ein Schüler','mehrere Schüler'],['friend','ein Freund','mehrere Freunde'],['teacher','eine Lehrerin','mehrere Lehrerinnen']];
+function posGen(l){const r=Math.random();
+ if(l===1){
+  if(r<.7){const pl=Math.random()<.45,[o,od]=pick(pl?OWP:OWS),[t,td]=pick(THG),c=pl?o+"'":o+"'s";
+   const base=o.split(' ').pop(),pre=o.slice(0,o.length-base.length);
+   const wr=pl?[pre+base.slice(0,-1)+"'s",o]:[o+'s',o+"s'"];
+   return mc(`<p class="lead">${cap(td)} gehört ${od}.</p><div class="eq">This is ____ ${t}.</div>`,c,wr,{hint:pl?'Mehrere Besitzer, die schon auf s enden → nur ein Apostroph.':'Ein Besitzer → ’s.',sol:`Richtig: <b>This is ${esc(c)} ${t}.</b> ${pl?'Mehrzahl auf s → nur ’':'Einzahl → ’s'}`})}
+  const n=pick(['sister','brother','cat','friend']);if(Math.random()<.5)return mc('<p class="lead">Welche Form passt?</p><div class="eq">I have two ____.</div>',n+'s',[n+"'s",n+"s'"],{hint:'Hier gehört niemandem etwas – es ist nur Mehrzahl.',sol:`Richtig: <b>two ${n}s</b> – normale Mehrzahl ohne Apostroph.`});
+  return mc('<p class="lead">Welche Form passt?</p><div class="eq">We have English on ____.</div>',"Mondays",["Monday's","Mondays'"],{hint:'Montags = jeden Montag – das ist nur Mehrzahl.',sol:'Richtig: <b>on Mondays</b> – ohne Apostroph.'})}
+ if(l===2){const pl=Math.random()<.45,[o,od]=pick(pl?OWP:OWS),[t,td]=pick(THG),c=(pl?o+"'":o+"'s")+' '+t;
+  return {type:'in',q:`<p class="lead">Schreib es auf Englisch mit ’s oder s’.</p><div class="big">${td} von ${od}</div>`,line:'{0}',fields:[{acc:[c],w:20}],hint:pl?'Mehrere Besitzer mit s am Ende → nur ’ dahinter.':'Ein Besitzer → ’s.',sol:`Richtig: <b>${esc(c)}</b>`}}
+ if(r<.6){const [n,one,many]=pick(NUMN),pl=Math.random()<.5,f=pl?n+"s'":n+"'s";
+  return mc(`<p class="lead">Einzahl oder Mehrzahl?</p><div class="big en">the ${f} room</div><p>Wie viele gibt es?</p>`,pl?many:one,[pl?one:many],{sol:`<b>${f}</b>: ${pl?'s’ = Mehrzahl':'’s = Einzahl'} → ${pl?many:one}.`})}
+ const G=[["My chair is next to …","the boys' chairs.",["the boys chairs.","the boys chair's."]],["The pictures are …","Robert's pictures.",["Roberts picture's.","Roberts' pictures."]],["I like my …","grandparents' house.",["grandparent's house's.","grandparents houses."]],["Grandma Linda is …","Mum's mother.",["Mums' mother.","Mums mother's."]],["… is upstairs. (ein Mädchen)","The girl's bedroom",["The girls bedroom","The girls bedrooms"]],["We are at …","the Adebayos' house.",["the Adebayo's house.","the Adebayos house."]]];
+ const g=pick(G);return mc(`<p class="lead">Welche Form ist richtig?</p><div class="eq">${esc(g[0])}</div>`,g[1],g[2],{sol:`Richtig: <b>${esc(g[1])}</b>`})}
+
+/* ---------- numbers & time ---------- */
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const n2w=n=>n===100?'a hundred':n<20?ONES[n]:TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');
+const HW=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const hn=h=>((h-1)%12+12)%12+1;
+function tw(h,m){h=hn(h);const nx=hn(h+1);if(m===0)return HW[h]+" o'clock";if(m===15)return 'quarter past '+HW[h];if(m===30)return 'half past '+HW[h];if(m===45)return 'quarter to '+HW[nx];if(m<30)return n2w(m)+' past '+HW[h];return n2w(60-m)+' to '+HW[nx]}
+const twAcc=(h,m)=>{const b=tw(h,m),a=[b,"It's "+b,"It is "+b];if(m===15||m===45)a.push(b.replace('quarter','a quarter'),"It's "+b.replace('quarter','a quarter'));return a};
+function clockSVG(h,m){const ha=((h%12)+m/60)*30,ma=m*6;const tick=[...Array(12)].map((_,i)=>{const a=i*30*Math.PI/180;return `<line x1="${50+38*Math.sin(a)}" y1="${50-38*Math.cos(a)}" x2="${50+43*Math.sin(a)}" y2="${50-43*Math.cos(a)}" stroke="currentColor" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}).join('');
+ return `<svg class="clock" viewBox="0 0 100 100" role="img" aria-label="Uhr"><circle cx="50" cy="50" r="47" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${tick}<line x1="50" y1="50" x2="${50+24*Math.sin(ha*Math.PI/180)}" y2="${50-24*Math.cos(ha*Math.PI/180)}" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${50+36*Math.sin(ma*Math.PI/180)}" y2="${50-36*Math.cos(ma*Math.PI/180)}" stroke="#d9572b" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="currentColor"/></svg>`}
+const randTime=()=>[R(1,12),pick([0,15,30,45,0,15,30,45,5,10,20,25,35,40,50,55])];
+function timeWrongs(h,m){return uniq([tw(h+1,m),tw(h-1,m),m%60?tw(h,60-m):tw(h,30),m===30?tw(h+1,30):tw(h+1,60-m||30)]).filter(x=>x!==tw(h,m))}
+function trickyN(){return pick([R(13,19),R(40,49),R(40,49),pick([12,15,50,80,90,100,8,30,60]),R(21,99)])}
+function numWrongs(n){const w=[],s=n2w(n);
+ if(n>=13&&n<=19)w.push(TENS[n-10]||'');if(n>=20&&n%10===0&&n<100)w.push(ONES[n/10+10]||'');
+ if(/^forty/.test(s))w.push(s.replace('forty','fourty'));if(s.includes('fifteen'))w.push('fiveteen');if(s.includes('fifty'))w.push(s.replace('fifty','fivety'));
+ if(s.includes('twelve'))w.push('twelf');if(n===100)w.push('a hundret');if(s.includes('eight')&&!s.includes('eighty'))w.push(s.replace('eight','eigth'));
+ if(s.includes('-'))w.push(s.replace('-',' and '));if(n>20&&n%10)w.push(ONES[n%10]+'-'+TENS[Math.floor(n/10)]);
+ w.push(n2w(n+1>100?n-1:n+1));return uniq(w.filter(x=>x&&x!==s)).slice(0,3)}
+const DN=['oh','one','two','three','four','five','six','seven','eight','nine'],DW=['O','one','two','three','four','five','six','seven','eight','nine'];
+function sayGroup(g,names){const o=[];for(let i=0;i<g.length;i++){if(g[i]===g[i+1]&&g[i]!==g[i+2]){o.push('double '+names[+g[i]]);i++}else o.push(names[+g[i]])}return o.join(' ')}
+function phone(){const a=pick(['0161','0117','0121','0131','01273','07700','0207','0113']),b=String(R(100,999)),c=String(R(0,9))+pick(['00','11','22','55','66','77','88',String(R(10,99))]).slice(0,2)+String(R(0,9));return [a,b,c.slice(0,4)]}
+const phoneSay=p=>p.map(g=>sayGroup(g,DW)).join(', '),phoneTTS=p=>p.map(g=>sayGroup(g,DN)).join(', ');
+function phoneVariant(p){const q=p.map(g=>g.split(''));for(let t=0;t<30;t++){const gi=R(0,2),g=q[gi],i=R(0,g.length-2);if(g[i]!==g[i+1]){const c=q.map(x=>[...x]);[c[gi][i],c[gi][i+1]]=[c[gi][i+1],c[gi][i]];return c.map(x=>x.join(''))}}const c=q.map(x=>[...x]);c[2][0]=String((+c[2][0]+1)%10);return c.map(x=>x.join(''))}
+const STREETS=['Park Road','New Street','Church Lane','Station Road','London Road','High Street','Sea View','Mill Lane'];
+function zeitGen(l){const r=Math.random();
+ if(l===1){
+  if(r<.32){const n=trickyN();return mc(`<p class="lead">Wie schreibt man die Zahl?</p><div class="big">${n}</div>`,n2w(n),numWrongs(n),{hint:'Achte genau auf die Schreibung!',sol:`Richtig: <b>${n2w(n)}</b>`,sayAfter:n2w(n)})}
+  if(r<.7){const [h,m]=randTime();return mc(`<p class="lead">Wie spät ist es?</p>${clockSVG(h,m)}`,"It's "+tw(h,m),timeWrongs(h,m).slice(0,2).map(x=>"It's "+x),{hint:'Der kurze Zeiger zeigt die Stunde. Denk dran: halb neun = <b>half past eight</b>!',sol:`Richtig: <b>It's ${tw(h,m)}</b>`,sayAfter:"It's "+tw(h,m)})}
+  if(r<.85){const n=R(2,98),st=pick(STREETS);return mc(`<p class="lead">Mia wohnt in der ${st}, Hausnummer ${n}. Wie schreibt man die Adresse in Großbritannien?</p>`,`${n} ${st}`,[`${st} ${n}`,`${st.split(' ')[0]} ${n} ${st.split(' ')[1]||''}`.trim()],{sol:`Richtig: <b>${n} ${st}</b> – in Großbritannien steht die Hausnummer vorne.`})}
+  const h=R(1,11),pm=Math.random()<.6;return mc(`<p class="lead">Wie sagt man auf Englisch?</p><div class="big">um ${pm?h+12:h} Uhr</div>`,`at ${h} ${pm?'pm':'am'}`,[`at ${h} ${pm?'am':'pm'}`,`at ${h} o'clock ${pm?'pm':'am'}`],{hint:'am = vormittags, pm = nachmittags/abends.',sol:`Richtig: <b>at ${h} ${pm?'pm':'am'}</b> – am/pm nie zusammen mit o’clock.`})}
+ if(l===2){
+  if(r<.35){const n=trickyN();return {type:'in',q:`<p class="lead">Schreib die Zahl in Worten.</p><div class="big">${n}</div>`,line:'{0}',fields:[{acc:[n2w(n),...(n===100?['one hundred']:[])],w:14}],hint:'forty ohne u! Zehner und Einer mit Bindestrich.',sol:`Richtig: <b>${n2w(n)}</b>`,sayAfter:n2w(n)}}
+  if(r<.7){const [h,m]=randTime();return {type:'in',q:`<p class="lead">Wie spät ist es? Schreib es in Worten.</p>${clockSVG(h,m)}`,line:"It's {0}",fields:[{acc:twAcc(h,m).filter(x=>!/^It/.test(x)),w:18}],hint:'Beispiel: quarter past four, half past eight, ten to nine.',sol:`Richtig: <b>It's ${tw(h,m)}</b>`,sayAfter:"It's "+tw(h,m)}}
+  const p=phone();return mc(`<p class="lead">Wie sagt man diese Telefonnummer?</p><div class="big">${p.join(' ')}</div>`,phoneSay(p),[phoneSay(phoneVariant(p)),phoneSay(phoneVariant(p)),phoneSay(phoneVariant(phoneVariant(p)))].filter(x=>x!==phoneSay(p)),{hint:'0 sagt man <b>O</b>, zwei gleiche Ziffern hintereinander <b>double</b>.',sol:`Richtig: <b>${phoneSay(p)}</b>`,sayAfter:phoneTTS(p)})}
+ if(r<.4){const [h,m]=randTime();const d=`${h}:${String(m).padStart(2,'0')}`;return {type:'in',q:`<p class="lead">Schreib die Uhrzeit in Worten.</p><div class="big">${d} Uhr</div>`,line:"It's {0}",fields:[{acc:twAcc(h,m).filter(x=>!/^It/.test(x)),w:18}],hint:'Bei Minuten nach der halben Stunde: „… to“ und die nächste Stunde.',sol:`Richtig: <b>It's ${tw(h,m)}</b>`,sayAfter:"It's "+tw(h,m)}}
+ if(r<.7){const [h,m]=randTime();const d=`${h}:${String(m).padStart(2,'0')}`;return {type:'in',q:`<p class="lead">Schreib die Uhrzeit mit Ziffern (z. B. 8:30).</p><div class="big en">${tw(h,m)}</div>`,line:'{0}',fields:[{acc:[d,'0'+d,`${h+12}:${String(m).padStart(2,'0')}`,d.replace(':','.')],w:6}],hint:'half past eight = 8:30, quarter to nine = 8:45.',sol:`Richtig: <b>${d}</b>`}}
+ const n=R(21,99);return {type:'in',q:'<p class="lead">Schreib die Zahl in Worten.</p>',line:`<span class="big">${n}</span> = {0}`,fields:[{acc:[n2w(n)],w:14}],hint:'forty ohne u, Bindestrich zwischen Zehner und Einer.',sol:`Richtig: <b>${n2w(n)}</b>`}}
+
+/* ---------- reading ---------- */
+const TX=[
+{t:'A guitar and a text message',src:'Buch S. 38',it:[["Zane wants to watch another film.",1],["Lily can play the guitar very well.",0,["Lily can't play the guitar.","Lily can play the piano.","Lily can't sing."]],["Zane can play the guitar.",1],["Alice's mum sends her a text message.",0,["Alice's dad sends her a text message.","Alice's brother sends her a text message.","Lily sends her a text message."]],["Alice is at the Adebayos' house.",1],["Lily stays for dinner.",1],["Noah is in Mr Lee's class.",1],["There are 15 students in Noah's class.",0,["There are 25 students in Noah's class.","There are 50 students in Noah's class.","There are 5 students in Noah's class."]],["Noah sits next to Sunita.",1],["Alice says Lily is mean.",0,["Alice says Lily can be weird, but she isn't mean.","Alice says Lily is boring.","Alice says Lily is her sister."]]]},
+{t:"Alice's parcel",src:'Buch S. 46–49',it:[["Alice's parcel is in her room.",1],["Alice can open the parcel before dinner.",0,["She can open it after dinner.","She can open it after breakfast.","She can't open it."]],["There's a robot in the parcel.",1],["At first, Alice thinks the robot is boring.",1],["The robot's name is Jake.",0,["The robot's name is Hugo.","The robot's name is Max.","The robot hasn't got a name."]],["Hugo says it's dark and scary in the box.",1],["Hugo can play music.",1],["Hugo shows Alice London.",0,["Hugo shows Alice New York.","Hugo shows Alice Brighton.","Hugo shows Alice Paris."]],["Jake thinks Hugo is a silly toy.",1],["Jake wants to play football in the garden.",1]]},
+{t:'Monday morning',src:'Buch S. 54',it:[["It's half past eight on Monday morning.",1],["Sunita lives near the school.",0,["Sunita lives in Hove – that's far.","Sunita lives in Patcham.","Sunita lives in London."]],["Sunita's mum brings her to school.",1],["Alice walks to school with her brother.",1],["Jake is in Year 7.",0,["Jake is in Year 9.","Jake is in Year 5.","Jake isn't at Varndean."]],["Jake plays football for the school.",0,["Jake plays rugby for the school.","Jake plays basketball for the school.","Jake doesn't play sport."]],["Tim Dodds isn't at school today.",1],["Sunita makes maps on her computer.",1],["Noah can't find his timetable.",1],["Lily has a secret.",0,["Alice has a secret.","Noah has a secret.","Zane has a secret."]]]},
+{t:'A typical British school day',src:'Buch S. 59',it:[["A school day in Britain is six or seven hours long.",1],["At Varndean, school starts at 8:15 am.",0,["It starts at 8:45 am.","It starts at 9:15 am.","It starts at 7:45 am."]],["Before the first lesson, students have registration.",1],["At Varndean, there are six lessons every day.",1],["At most schools, students can eat in the classrooms.",0,["They can eat in the canteen or in the playground.","They can eat at home only.","They can't eat at school."]],["Students can leave the school grounds at break.",0,["They can't leave the school grounds.","They can go home at break.","They can go to a café at break."]],["At Varndean, the school day ends at 2:55 pm.",1],["Varndean students have 30 minutes of homework every day.",0,["They have 90 minutes of homework every day.","They have no homework.","They have 19 minutes of homework every day."]]]},
+{t:'British school uniforms',src:'Buch S. 61',it:[["Most British schools have uniforms.",1],["The traditional uniform is a blazer, a shirt and a tie.",1],["All British schools have ties.",0,["Some schools don't have ties.","No schools have ties.","Only girls wear ties."]],["Blazers often have the school crest.",1],["School shirts are normally blue.",0,["School shirts are normally white.","School shirts are normally red.","School shirts are normally black."]],["Shoes must be black or sometimes dark brown.",1],["Students buy their uniforms.",0,["Parents buy the uniform.","The school buys the uniform.","Teachers buy the uniform."]],["Students must behave well when they wear their uniform outside school.",1]]},
+{t:"Ella's school day",src:'neuer Text',body:"Hi, I'm Ella and I'm eleven. I go to Westfield School in Bristol. Every morning I get up at seven o'clock and have breakfast with my dad. My little brother Ben always eats very slowly! I walk to school with my friend Maya because she lives next to us. School starts at quarter to nine. My favourite subjects are art and PE, but I don't like maths. At break we play in the playground. Lunch is at half past twelve in the canteen. School finishes at quarter past three. In the afternoon I do my homework, and on Tuesdays I have a swimming lesson. Maya can't swim, so she goes to the library.",
+ it:[["Ella gets up at seven o'clock.",1],["Ella has breakfast with her mum.",0,["She has breakfast with her dad.","She has breakfast with Maya.","She has breakfast at school."]],["Ella goes to school by bus.",0,["She walks to school with Maya.","Her dad brings her to school.","She goes by bike."]],["School starts at 8:45.",1],["Ella's favourite subjects are art and maths.",0,["Her favourite subjects are art and PE.","Her favourite subjects are maths and PE.","Her favourite subject is music."]],["Lunch is at 12:30.",1],["Maya can't swim.",1],["Ben is Ella's big brother.",0,["Ben is Ella's little brother.","Ben is Ella's friend.","Ben is Maya's brother."]],["On Tuesdays Ella has a swimming lesson.",1]]},
+{t:"Finn's new home",src:'neuer Text',body:"My name is Finn. My family and I have a new home in Brighton. It's a flat near the sea. The flat has three bedrooms, a big kitchen and a small bathroom. My room has a blue door and two windows. I have a desk, a bed and lots of shelves for my books. My sister Lucy's room is next to my room. She has a guitar, but she can't play it very well! My parents' room is very big. We don't have a garden, but there's a park near our flat. My dog Buddy loves the park. He runs around the trees every day.",
+ it:[["Finn's family lives in a house.",0,["They live in a flat.","They live in a hotel.","They live with Grandma."]],["The flat is near the sea.",1],["The flat has two bedrooms.",0,["It has three bedrooms.","It has four bedrooms.","It has one bedroom."]],["Finn's room has two windows.",1],["Lucy can play the guitar very well.",0,["She can't play it very well.","She can't play the piano.","She hasn't got a guitar."]],["The family has a big garden.",0,["They don't have a garden, but there's a park.","They have a small garden.","They have a garden with a swing."]],["Buddy is Finn's dog.",1],["Lucy's room is next to Finn's room.",1]]}];
+const WHO=[["Who lives in Hove?","Sunita",["Alice","Lily"],'S. 54'],["Who plays rugby for the school?","Jake",["Zane","Noah"],'S. 54'],["Who can't find his timetable?","Noah",["Zane","Jake"],'S. 54'],["Who is the robot in the parcel?","Hugo",["Jake","Max"],'S. 46'],["Who sits next to Sunita?","Noah",["Alice","Zane"],'S. 38'],["Who is the teacher of class 7L?","Mr Lee",["Miss Jones","Mr Adebayo"],'S. 38'],["Who walks to school with her brother?","Alice",["Sunita","Lily"],'S. 54'],["Who comes to school on her bike?","Lily",["Alice","Sunita"],'S. 54'],["Who says “Robots can't be scared”?","Alice",["Jake","Hugo"],'S. 47'],["Who has a map of the school grounds?","Sunita",["Noah","Mr Lee"],'S. 54']];
+let lastR='';
+function readTask(tx,item,ex){const body=tx.body?`<div class="txt">${esc(tx.body)}</div>`:'';
+ return {type:'tf',q:`<p class="src">${esc(tx.t)} · ${tx.src}</p>${body}<p class="lead">True or false?</p><div class="stmt">${esc(item[0])}</div>`,ans:!!item[1],fix:item[2]||null}}
+function leseGen(l){const pool=l===1?TX.slice(0,5):l===2?TX.slice(5):TX;
+ if(l===3&&Math.random()<.3){const w=pick(WHO);return mc(`<p class="src">Buchtexte · ${w[3]}</p><div class="stmt">${esc(w[0])}</div>`,w[1],w[2],{sol:`Richtig: <b>${esc(w[1])}</b>`})}
+ let tx,it;for(let g=0;g<10;g++){tx=pick(pool);it=pick(tx.it);if(it[0]!==lastR)break}lastR=it[0];return readTask(tx,it)}
+function readExam(){const tx=pick(TX.slice(5));return shuffle(tx.it).slice(0,3).map(it=>readTask(tx,it,true))}
+
+/* ---------- listening ---------- */
+const DIA=[["Hi, I'm Tom. I can play football, but I can't swim.","What can't Tom do?","swim",["play football","sing"]],["My sister Amy has a red bike. My bike is blue.","What colour is Amy's bike?","red",["blue","green"]],["School starts at quarter to nine and finishes at ten past three.","When does school start?","at 8:45",["at 9:15","at 8:15"]],["My favourite subjects are history and drama.","What are the speaker's favourite subjects?","history and drama",["history and maths","art and drama"]],["On Mondays, Lily goes to the library after school.","Where does Lily go on Mondays?","to the library",["to the canteen","to the gym"]],["Jake gets up at half past six every morning.","When does Jake get up?","at 6:30",["at 7:30","at 5:30"]],["We have lunch at one o'clock in the canteen.","Where do they have lunch?","in the canteen",["in the classroom","in the playground"]],["My grandma comes to our house on Sundays.","When does Grandma come?","on Sundays",["on Saturdays","on Mondays"]],["Noah's brother is fifteen.","How old is Noah's brother?","15",["50","5"]],["There are thirty students in my class.","How many students are in the class?","30",["13","33"]],["Sunita lives in Hove, so her mum brings her to school by car.","How does Sunita get to school?","Her mum brings her.",["She walks.","She goes by bike."]],["Hugo is a robot. He can dance and he can play music, but he can't play football.","What can't Hugo do?","play football",["dance","play music"]],["In my bedroom I have a desk, a bed and two big shelves.","What is NOT in the bedroom?","a sofa",["a desk","shelves"]],["My friend Zane is very funny. He always tells jokes.","What is Zane like?","funny",["mean","boring"]],["We have PE in the gym on Tuesdays and Thursdays.","When do they have PE?","on Tuesdays and Thursdays",["on Mondays and Fridays","on Tuesdays and Fridays"]],["Excuse me, where's the art room? It's next to the library.","Where is the art room?","next to the library",["next to the canteen","in the library"]],["Students at Varndean wear a blazer, a white shirt and a red tie.","What colour is the tie?","red",["blue","white"]],["Come on, Alice! French starts in four minutes.","When does French start?","in four minutes",["in fourteen minutes","in forty minutes"]],["My stepbrother Sam is really good at maths.","What is Sam good at?","maths",["music","PE"]],["The test is on Wednesday. Let's learn on Monday and Tuesday.","When is the test?","on Wednesday",["on Monday","on Tuesday"]]];
+const SPELLW=['Brighton','Varndean','Sunita','Hove','school','uniform','library','canteen','timetable','Patcham','Hugo','guitar'];
+const sayBtnTask=(t,say)=>({...t,say});
+function dictWord(){const ws=allW(['c1','story','u2','u2a','faecher']).map(w=>stripTo(w[0])).filter(w=>/^[a-z]{4,11}$/.test(w));return pick(ws)}
+function hoerGen(l){const r=Math.random();
+ if(l===1){
+  if(r<.35){const a=R(3,9),p=Math.random()<.5,n=p?a+10:a*10,o=p?a*10:a+10;return sayBtnTask(mc('<p class="lead">Welche Zahl hörst du?</p>',String(n),[String(o),String(n+1)],{sol:`Richtig: <b>${n}</b> – ${n2w(n)}.`}),n2w(n))}
+  if(r<.6){const [h,m]=randTime(),d=(H,M)=>`${hn(H)}:${String(M).padStart(2,'0')}`;let w=[d(h+1,m),d(h-1,m),d(h,(60-m)%60)].filter(x=>x!==d(h,m));return sayBtnTask(mc('<p class="lead">Wie spät ist es?</p>',d(h,m),uniq(w).slice(0,2),{sol:`Richtig: <b>${d(h,m)}</b> – ${tw(h,m)}.`}),"It's "+tw(h,m)+'.')}
+  const x=pick(DIA.slice(0,10));return sayBtnTask(mc(`<p class="lead">${esc(x[1])}</p>`,x[2],x[3],{sol:`Du hast gehört: <i>${esc(x[0])}</i>`}),x[0])}
+ if(l===2){
+  if(r<.25){const p=phone();return sayBtnTask(mc('<p class="lead">Welche Telefonnummer hörst du?</p>',p.join(' '),[phoneVariant(p).join(' '),phoneVariant(p).join(' ')].filter(x=>x!==p.join(' ')),{sol:`Richtig: <b>${p.join(' ')}</b> – ${phoneSay(p)}`}),'My phone number is '+phoneTTS(p)+'.')}
+  if(r<.4){const n=R(12,98),st=pick(STREETS),w=uniq([String(n%10*10+Math.floor(n/10)),String(n+10>99?n-10:n+10),String(n+1),String(n%10?n:n+3)]).filter(x=>x!==String(n)&&+x>0);return sayBtnTask(mc('<p class="lead">Welche Hausnummer hat sie?</p>',`${n} ${st}`,w.slice(0,2).map(x=>`${x} ${st}`),{sol:`Richtig: <b>${n} ${st}</b>`}),`I live at ${n} ${st}.`)}
+  const x=pick(DIA);return sayBtnTask(mc(`<p class="lead">${esc(x[1])}</p>`,x[2],x[3],{sol:`Du hast gehört: <i>${esc(x[0])}</i>`}),x[0])}
+ if(r<.3){const n=R(13,99);return sayBtnTask({type:'in',q:'<p class="lead">Welche Zahl hörst du? Schreib sie mit Ziffern.</p>',line:'{0}',fields:[{acc:[String(n)],w:5}],hint:'Hör genau auf das Ende: -teen oder -ty?',sol:`Richtig: <b>${n}</b> – ${n2w(n)}`},n2w(n))}
+ if(r<.6){const w=pick(SPELLW);return sayBtnTask({type:'in',q:'<p class="lead">Hier wird ein Wort buchstabiert. Schreib es.</p>',line:'{0}',fields:[{acc:[w],w:12}],hint:'Hör noch einmal langsam.',sol:`Richtig: <b>${w}</b>`},w.toUpperCase().split('').join(', ')+'.')}
+ const w=dictWord();return sayBtnTask({type:'in',q:'<p class="lead">Diktat: Schreib das Wort, das du hörst.</p>',line:'{0}',fields:[{acc:[w],w:12}],hint:'Hör noch einmal langsam.',sol:`Richtig: <b>${w}</b>`},w)}
+
+/* ---------- writing ---------- */
+const ORD=[["I play tennis on Mondays.",["On Mondays I play tennis"]],["We have lunch at one o'clock.",["At one o'clock we have lunch"]],["My brother meets his friends after school.",["After school my brother meets his friends"]],["I can play the guitar a little bit.",[]],["Can you speak Polish?",[]],["Lily can't swim, but Zane can.",["Zane can swim but Lily can't"]],["My room has two big windows.",[]],["On Sundays I go to my grandma's house.",["I go to my grandma's house on Sundays"]],["School starts at quarter to nine.",[]],["Sunita's mum brings her to school.",[]],["Alice walks to school with her brother.",["Alice walks with her brother to school"]],["The students have two breaks every day.",["Every day the students have two breaks"]],["My parents' car is red.",[]],["We watch a film on Saturdays.",["On Saturdays we watch a film"]],["What's your address?",[]],["Where is the canteen?",[]],["Can I play your guitar?",[]],["Jake plays rugby for the school.",[]],["My best friend lives near the sea.",[]],["Hugo can't talk to Jake.",[]]];
+function ordTaskFrom(s,alts,end,de){const words=s.replace(/[.?!,]/g,'').split(' ');return {type:'order',q:`<p class="lead">${de||'Bau den Satz: Tippe die Wörter in der richtigen Reihenfolge an.'}</p>`,words,alts,end:end||(s.endsWith('?')?'?':'.'),sol:`Richtig: <b>${esc(s.replace(/[.?!]$/,'')+(end||s.slice(-1)))}</b>`}}
+function ordTask(l){const pool=l===1?ORD.filter(o=>o[0].split(' ').length<=6):ORD;const o=pick(pool);return ordTaskFrom(o[0],o[1])}
+function schreibGen(l){if(l===1)return ordTask(1);if(l===2)return Math.random()<.6?ordTask(2):feMC();return Math.random()<.4?ordTask(2):feTyped()}
+const PROMPTS=[
+{id:'home',t:'My home',task:'Write about your home. Use <b>have</b> and <b>has</b>.',de:'Schreib 6–8 Sätze über dein Zuhause: Zimmer, Möbel, Garten …',min:6,need:[[/\bhave\b/i,1,'have benutzt'],[/\bhas\b/i,1,'has benutzt']],model:"We have a nice flat in Frankfurt. It has four rooms and a big balcony. I have a small room, but I love it. My room has a white desk, a pink chair and two shelves. My brother has a big room with a TV. We have a big kitchen. Our living room has a grey sofa and a big window. I love my home!"},
+{id:'can',t:'I can … / I can’t …',task:'Write three sentences with <b>can</b> and three with <b>can’t</b>.',de:'Was kannst du – und was (noch) nicht?',min:6,need:[[/\bcan(?!['’]t|not)\b/gi,3,'3 Sätze mit can'],[/\bcan['’]t\b|\bcannot\b/gi,3,'3 Sätze mit can’t']],model:"I can ride a bike. I can draw nice pictures. I can play the guitar a little bit. I can't speak Polish. I can't sing very well. I can't play rugby."},
+{id:'day',t:'My school day',task:'Write about your school day: When do you get up? When does school start? What subjects do you have?',de:'Benutze Uhrzeiten und Schulfächer. Bei I kein s!',min:6,need:[[/o['’]clock|half past|quarter (past|to)|\b(past|to) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|\b\d{1,2}(:\d\d)?\s?(am|pm)\b/i,1,'Uhrzeit benutzt'],[/\b(art|maths|music|English|German|French|history|geography|science|PE|drama|religion|ICT|Latin|biology)\b/,1,'Schulfach benutzt']],model:"I get up at half past six. I have breakfast with my family at seven o'clock. School starts at quarter to eight. On Mondays we have maths, English and art. My favourite subjects are art and PE. At break I meet my friends in the playground. School finishes at one o'clock. In the afternoon I do my homework."},
+{id:'friend',t:'My best friend',task:'Write about your best friend or a person in your family. Use <b>he</b> or <b>she</b> – the s must come with! Use <b>’s</b>, too.',de:'Zum Beispiel: Wo wohnt sie? Was mag sie? Was macht sie gern?',min:6,need:[[/\b(he|she)\b/i,1,'he oder she benutzt'],[/\b(?!(?:it|he|she|that|what|there|let|here|who|where)'s\b)[A-Za-z]+['’]s\b|\b[A-Za-z]+s['’](?=\s)/i,1,'’s oder s’ benutzt']],model:"My best friend is Emma. She lives near my house. She goes to my school, too. She likes art and maths. She plays tennis on Mondays and she watches films at the weekend. Her dog's name is Bello. Emma's room is very big. She has a guitar, but she can't play it."},
+{id:'brit',t:'School in Britain and here',task:'Compare British schools and your school. Use: <i>In Britain … At our school … I like … I don’t like …</i>',de:'Was ist anders, was ist gleich? (Buch S. 59 und 61)',min:5,need:[[/\b(Britain|British)\b/,1,'Britain / British benutzt'],[/\bour school\b/i,1,'our school benutzt']],model:"In Britain a school day is six or seven hours long. At our school it is five or six hours long. At British schools there are uniforms. At our school there aren't any uniforms. In Britain students have registration in the morning. I like the uniforms, but I don't like the long school day."}];
+const DAYS=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+const PROPER=['english','german','french','polish','spanish','italian','britain','british','england','germany','london','brighton',...DAYS,...DAYS.map(d=>d+'s')];
+const MISS={verry:'very',littel:'little',litte:'little',fourty:'forty',hundret:'hundred',shool:'school',scool:'school',sience:'science',sienece:'science',geografie:'geography',geographie:'geography',geogrphy:'geography',exersise:'exercise',excercise:'exercise',frend:'friend',freind:'friend',becaus:'because',beacause:'because',realy:'really',wich:'which',kichen:'kitchen',kitchin:'kitchen',trampolin:'trampoline',favorite:'favourite',favorit:'favourite',favourit:'favourite',sobject:'subject',subjekt:'subject',sobjects:'subjects',tabel:'table',tabels:'tables',dor:'door',technologie:'technology',technologea:'technology',musik:'music',mathe:'maths',englisch:'English',deutsch:'German',wensday:'Wednesday',wednsday:'Wednesday',saterday:'Saturday',tuseday:'Tuesday',thursay:'Thursday',gitar:'guitar',gitarre:'guitar',guitare:'guitar',familie:'family',famili:'family',bycicle:'bicycle',libary:'library',libery:'library',timetabel:'timetable',breakfest:'breakfast',brekfast:'breakfast',tomorow:'tomorrow',togehter:'together',wiht:'with',whit:'with',teh:'the',und:'and',ist:'is',ich:'I',mein:'my',meine:'my',nicht:'not',sehr:'very',aber:'but',oder:'or',schule:'school'};
+const NOUNS=['tennis','football','rugby','basketball','school','room','kitchen','garden','film','films','guitar','dog','cat','friend','friends','house','home','bike','sport','music','pandas','panda','computer','game','games','book','books','breakfast','lunch','dinner','homework','trampoline','swing','bed','desk','chair','window','windows','family','brother','sister','mum','dad','teacher','lesson','lessons','break','pizza'];
+const ADV=['also','always','often','never','sometimes','usually','really','only','just'];
+const EXC=['can',"can't",'cannot','does',"doesn't",'did',"didn't",'will','to','let','and','or','with','do',"don't",'must','could','would','should','make','help','please','i','we','you','they'];
+const DET=['my','our','his','her','your','the','a','their'];
+const SGN=['mum','mom','dad','mother','father','brother','sister','friend','grandma','grandpa','granny','teacher','dog','cat','room','house','flat','school','family','aunt','uncle','cousin','baby','stepbrother','stepsister','stepmum','stepdad'];
+const PLN=['friends','parents','brothers','sisters','grandparents','cats','dogs','teachers','students'];
+const STARTERS=new Set(['On','In','At','After','Before','Today','Then','And','But','Every','My','Our','The','We','They','You','I','He','She','It','This','That','There','What','Where','When','Who','How','Can','Do','Does','Please','Let','Yes','No','Hello','Hi','Sometimes','Also','Always','Often','Usually','A','In','From','On','Here','Is','Are','So','Because','Lots','All','Many','Some','Dear','Love','Bye','Ok','OK','Oh','Well']);
+function coach(text,p){const tips=[],seen=new Set();const add=(key,h)=>{if(!seen.has(key)){seen.add(key);tips.push(h)}};
+ const raw=text.replace(/[’‘`´]/g,"'");const toks=raw.match(/[A-Za-zÄÖÜäöüß]+(?:'[A-Za-z]+)?|[.!?]/g)||[];const lo=toks.map(t=>t.toLowerCase());
+ const nxt=i=>{let j=i+1;while(j<toks.length&&ADV.includes(lo[j]))j++;return j};
+ const isBase=w=>BSET.has(w),isThird=w=>(S3.has(w)&&!BSET.has(w))||INV[w];
+ const baseOf=w=>INV[w]||S3.get(w)||w;
+ for(let i=0;i<toks.length;i++){const t=toks[i],l=lo[i],pv=lo[i-1]||'.',j=nxt(i),w=lo[j]||'',W=toks[j]||'';
+  if(INV[l])add('inv'+l,`<b>${esc(t)}</b> gibt es nicht – richtig ist <b>${third(INV[l])}</b>.`);
+  if(['i','you','we','they'].includes(l)&&!['do','does','can','and','with','to','for','than','are','thank'].includes(pv)&&isThird(w))add('a'+w,`<b>${esc(t)} ${esc(W)}</b> → bei I / you / we / they kein s: <b>${esc(t)} ${baseOf(w)}</b>.`);
+  if(PLN.includes(l)&&DET.includes(pv)&&isThird(w))add('pl'+w,`<b>${esc(toks[i-1])} ${esc(t)} ${esc(W)}</b> → das sind mehrere (they) – kein s: <b>${baseOf(w)}</b>.`);
+  let sg=false;
+  if(['he','she','it'].includes(l)&&!EXC.includes(pv))sg=true;
+  if(SGN.includes(l)&&(DET.includes(pv)||pv==='best')&&!EXC.includes(lo[i-2]||''))sg=true;
+  if(/^[A-Z][a-z]+$/.test(t)&&!STARTERS.has(t)&&!PROPER.includes(l)&&!EXC.includes(pv)&&!['and','with','to','at','in','on','for','of','like','love','meet','visit'].includes(pv)&&lo[i+1]!=="'s")sg=true;
+  if(sg&&isBase(w)&&!/s$/.test(w))add('b'+t+w,`<b>${esc(t)} ${esc(W)}</b> → he / she / it: das s muss mit! <b>${esc(t)} ${third(w)}</b>.`);
+  if(['can',"can't",'cannot'].includes(l)){const n=lo[i+1]||'';
+   if(n==='to')add('cto',`<b>${esc(t)} to</b> → nach can kommt kein „to“: <i>I can swim.</i>`);
+   else if(isThird(n))add('cs'+n,`<b>${esc(t)} ${esc(toks[i+1])}</b> → nach can kommt das Verb ohne s: <b>${l} ${baseOf(n)}</b>.`);
+   else if((n==='a'&&['little','bit','littel','litte'].includes(lo[i+2]))||['very','good','well'].includes(n))add('cord',`<b>${esc(t)} ${esc(toks[i+1])} …</b> → can und Verb gehören direkt zusammen: <i>I can play the guitar a little bit.</i>`)}
+  if(l==='cans')add('cans','<b>cans</b> gibt es nicht – can bleibt immer gleich: <i>she can</i>.');
+  if((l==='at'||l==='in')&&(DAYS.includes(w)||DAYS.includes(w.replace(/s$/,''))))add('on'+w,`<b>${esc(t)} ${esc(W)}</b> → bei Wochentagen sagt man <b>on</b>: <i>on ${cap(w)}</i>.`);
+  if(/day's$/i.test(t)&&DAYS.includes(l.replace(/'s$/,'')))add('dap',`<b>${esc(t)}</b> → „montags“ heißt <b>on Mondays</b> – ohne Apostroph.`);
+  if(PROPER.includes(l)&&t===l)add('cap'+l,`<b>${esc(t)}</b> → schreibt man groß: <b>${cap(l)}</b>.`);
+  if(t==='i')add('i','<b>i</b> → „ich“ schreibt man immer groß: <b>I</b>.');
+  if(t!=='i'&&/^[.!?]$/.test(lo[i-1]||'')&&/^[a-z]/.test(t))add('start'+i,`<b>… ${esc(toks[i-1])} ${esc(t)}</b> → nach einem Punkt geht es groß weiter: <b>${cap(t)}</b>.`);
+  if(i>0&&!/^[.!?]$/.test(lo[i-1])&&/^[A-Z][a-z]+$/.test(t)&&NOUNS.includes(l))add('n'+l,`<b>${esc(t)}</b> → im Englischen schreibt man Nomen klein: <b>${l}</b>.`);
+  if(MISS[l])add('m'+l,`<b>${esc(t)}</b> → schreibt man <b>${MISS[l]}</b>.`);
+  if(l==="o'clock"&&['am','pm'].includes(lo[i+1]))add('ocl',`<b>o'clock ${esc(toks[i+1])}</b> → am/pm nie mit o’clock: <i>at 4 pm</i>.`);
+  if(l==='in'&&lo[i+1]==='the'&&lo[i+2]==='near')add('near','<b>in the near of</b> → einfach <b>near</b>: <i>near the sea</i>.')}
+ const sents=raw.split(/[.!?]+/).filter(s=>s.trim().split(/\s+/).length>=2).length;
+ const checks=p.need.map(([re,n,m])=>{const c=(raw.match(new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g'))||[]).length;return [c>=n,m]});
+ checks.unshift([sents>=p.min,`${sents} von mindestens ${p.min} Sätzen`]);
+ return {tips,checks,sents}}
+
+/* ---------- task runner ---------- */
+function runTask(t,host,done,ex){let tries=0,fin=false;
+ const sayBar=t.say?`<div class="say"><button class="btn sea" data-say="0">▶ Anhören</button><button class="btn ghost" data-say="1">Langsam</button></div>${TTS.ok?'':'<p class="muted">Dein Browser kann leider nicht vorlesen. Öffne das Spiel in Safari oder Chrome.</p>'}`:'';
+ host.innerHTML=`<div class="card">${t.tag?`<span class="tag">${esc(t.tag)}</span>`:''}${sayBar}<div class="q">${t.q}</div><div class="body"></div><div class="fb" aria-live="polite"></div><div class="after"></div></div>`;
+ const body=host.querySelector('.body'),fb=host.querySelector('.fb'),after=host.querySelector('.after');
+ host.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(t.say,b.dataset.say==='1'));
+ if(t.say)speak(t.say,false);
+ const finish=ok=>{fin=true;if(t.sayAfter&&TTS.ok&&!t.say){after.innerHTML=`<div class="acts"><button class="btn ghost" data-sa="1">▶ Englisch anhören</button></div>`;after.querySelector('[data-sa]').onclick=()=>speak(t.sayAfter)}
+  if(t.sayQ&&TTS.ok){after.innerHTML=`<div class="acts"><button class="btn ghost" data-sa="1">▶ Anhören</button></div>`;after.querySelector('[data-sa]').onclick=()=>speak(t.sayQ)}
+  done({ok,first:ok&&tries===0})};
+ const good=extra=>{beep(1);fb.innerHTML=msg('ok',pick(PRAISE)+(extra?'<br>'+extra:''))};
+ if(t.type==='mc'){body.innerHTML=`<div class="opts${t.opts.length===2&&t.opts.every(o=>o.length<26)?' two':''}">${t.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+  const bs=[...body.querySelectorAll('.opt')];
+  bs.forEach(b=>b.onclick=()=>{if(fin)return;const i=+b.dataset.i;
+   if(i===t.ans){b.classList.add('right');good(tries?t.sol:(t.why||''));finish(true)}
+   else{b.classList.add('wrong');b.disabled=true;beep(0);tries++;
+    if(!ex&&tries<2&&t.opts.length>2)fb.innerHTML=msg('warn',(t.hint||'Noch nicht. Versuch es noch einmal!'));
+    else{bs[t.ans].classList.add('right');fb.innerHTML=msg('no',t.sol||`Richtig ist: <b>${esc(t.opts[t.ans])}</b>`);finish(false)}}})}
+ else if(t.type==='in'){let line=t.line,k=0;line=line.replace(/\{(\d+)\}/g,(_,d)=>{const f=t.fields[+d];return `<input class="in" data-k="${d}" style="width:${Math.min(f.w||8,30)*0.72+1.6}em" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Lücke ${+d+1}">`});
+  body.innerHTML=`<div class="eq">${line}</div><div class="acts"><button class="btn chk">Prüfen</button></div>`;
+  const ins=[...body.querySelectorAll('input')],chk=body.querySelector('.chk');
+  const check=()=>{if(fin)return;const vals=ins.map(i=>i.value);if(vals.some(v=>!v.trim())){fb.innerHTML=msg('warn','Füll erst alle Lücken aus.');return}
+   const r=t.fields.map((f,i)=>cmp(vals[+ins[i].dataset.k],t.fields[+ins[i].dataset.k]));
+   ins.forEach((inp,i)=>{inp.classList.toggle('right',r[i]==='ok');inp.classList.toggle('wrong',r[i]!=='ok')});
+   if(r.every(x=>x==='ok')){good(tries?'':(t.why||''));ins.forEach(i=>i.disabled=true);chk.remove();finish(true);return}
+   tries++;beep(0);const sp=r.find(x=>SPECIAL[x]);
+   if(!ex&&tries<2){fb.innerHTML=msg('warn',(sp?SPECIAL[sp]+'<br>':'')+(t.hint||'Schau noch einmal genau hin.'));const w=ins.find((x,i)=>r[i]!=='ok');if(w)w.focus()}
+   else{fb.innerHTML=msg('no',(sp&&ex?SPECIAL[sp]+'<br>':'')+(t.sol||'Richtig: <b>'+t.fields.map(f=>esc(f.acc[0])).join(' · ')+'</b>'));ins.forEach(i=>i.disabled=true);chk.remove();finish(false)}};
+  chk.onclick=check;ins.forEach((inp,i)=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i<ins.length-1&&!ins[i+1].value)ins[i+1].focus();else check()}}));
+  setTimeout(()=>{try{ins[0].focus({preventScroll:true})}catch(e){}},50)}
+ else if(t.type==='order'){let order=[];let tiles=shuffle(t.words.map((w,i)=>({w,i})));for(let g=0;g<5&&tiles.map(x=>x.w).join(' ')===t.words.join(' ');g++)tiles=shuffle(tiles);
+  body.innerHTML=`<div class="ans" aria-label="Dein Satz"></div><div class="pool"></div><div class="acts"><button class="btn ghost rs">Neu anfangen</button></div>`;
+  const ans=body.querySelector('.ans'),pool=body.querySelector('.pool');
+  const draw=()=>{ans.innerHTML=order.map((x,k)=>`<button class="tok" data-a="${k}">${esc(x.w)}</button>`).join('')+(order.length===t.words.length?`<span class="tok" style="border:0;background:none">${t.end}</span>`:'');
+   pool.innerHTML=tiles.filter(x=>!order.includes(x)).map(x=>`<button class="tok" data-p="${x.i}">${esc(x.w)}</button>`).join('');
+   ans.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(fin)return;order.splice(+b.dataset.a,1);draw()});
+   pool.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(fin)return;order.push(tiles.find(x=>x.i===+b.dataset.p));draw();if(order.length===t.words.length)check()})};
+  const check=()=>{const s=order.map(x=>x.w).join(' ').toLowerCase();const ok=[t.words.join(' '),...(t.alts||[])].some(a=>a.replace(/[.,?!]/g,'').toLowerCase()===s);
+   if(ok){good();body.querySelector('.rs').remove();finish(true);return}
+   tries++;beep(0);if(!ex&&tries<2){fb.innerHTML=msg('warn','Noch nicht ganz. Tipp: '+(t.end==='?'?'Fragen beginnen mit dem Fragewort oder mit <b>Can</b>.':'Wer? – tut was? – was? – wo? – wann?'));setTimeout(()=>{if(!fin){order=[];draw()}},900)}
+   else{fb.innerHTML=msg('no',t.sol);body.querySelector('.rs').remove();finish(false)}};
+  body.querySelector('.rs').onclick=()=>{if(!fin){order=[];draw()}};draw()}
+ else if(t.type==='tf'){body.innerHTML=`<div class="opts two"><button class="opt" data-v="1">True</button><button class="opt" data-v="0">False</button></div><div class="fix"></div>`;
+  const bs=[...body.querySelectorAll('.opt')],fx=body.querySelector('.fix');const corr=t.fix?t.fix[0]:'';
+  bs.forEach(b=>b.onclick=()=>{if(fin||fx.innerHTML)return;const v=b.dataset.v==='1';bs.forEach(x=>x.disabled=true);
+   if(v!==t.ans){b.classList.add('wrong');bs.find(x=>(x.dataset.v==='1')===t.ans).classList.add('right');beep(0);tries++;fb.innerHTML=msg('no',t.ans?'Der Satz ist <b>true</b>.':`Der Satz ist <b>false</b>. Richtig ist: <b>${esc(corr)}</b>`);finish(false);return}
+   b.classList.add('right');
+   if(t.ans||!t.fix){good();finish(true);return}
+   beep(1);const o=shuffle(t.fix);fx.innerHTML=`<p class="lead" style="margin-top:14px">Richtig – false! Was ist die richtige Information?</p><div class="opts">${o.map(x=>`<button class="opt" data-c="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+   const cs=[...fx.querySelectorAll('.opt')];cs.forEach(c=>c.onclick=()=>{if(fin)return;cs.forEach(x=>x.disabled=true);
+    if(c.dataset.c===corr){c.classList.add('right');good();finish(true)}else{c.classList.add('wrong');cs.find(x=>x.dataset.c===corr).classList.add('right');beep(0);tries++;fb.innerHTML=msg('no',`Richtig ist: <b>${esc(corr)}</b>`);finish(false)}})})}}
+
+/* ---------- screens ---------- */
+const GEN={vok:l=>vocTask(l),hes:hesGen,can:canGen,has:hasGen,pos:posGen,zeit:zeitGen,lese:leseGen,hoer:hoerGen,schreib:schreibGen};
+function hutSVG(c,g){return `<svg class="hut" viewBox="-2 -20 56 102" aria-hidden="true">${hutIn(c,g)}</svg>`}
+function hutIn(c,g){return `${g===2?'<line x1="26" y1="2" x2="26" y2="-17" stroke="var(--ink)" stroke-width="2.5"/><path d="M26 -17 L42 -12 L26 -7Z" fill="#d9572b"/>':''}<path d="M0 22 L26 2 L52 22 Z" fill="${g?'var(--roof)':'var(--hut1)'}" stroke="var(--hutl)" stroke-width="2"/><rect x="3" y="22" width="46" height="56" rx="3" fill="${g?c:'var(--hut0)'}" stroke="var(--hutl)" stroke-width="2"/>${[1,2,3].map(j=>`<line x1="${3+j*11.5}" y1="23" x2="${3+j*11.5}" y2="77" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`).join('')}<rect x="17" y="42" width="18" height="36" rx="2" fill="var(--door)" opacity="${g?.9:.5}"/>`}
+function scene(){const huts=ST.map((k,i)=>`<g transform="translate(${236+i*62},198)">${hutIn(META[k].c,S.st[k].g)}</g>`).join('');
+ return `<svg class="scene" viewBox="0 0 800 300" role="img" aria-label="Pip der Rote Panda am Strand von Brighton mit neun Strandhütten">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
+ <rect width="800" height="300" fill="url(#sky)"/><circle cx="390" cy="62" r="30" fill="#ffc94a"/>
+ <rect y="148" width="800" height="70" fill="var(--sea)"/>
+ <path d="M0 165 q20-6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>
+ <g fill="var(--ink)" opacity=".75"><rect x="460" y="126" width="340" height="7"/>${[...Array(12)].map((_,i)=>`<rect x="${468+i*28}" y="133" width="4" height="40"/>`).join('')}<rect x="560" y="104" width="50" height="22"/><path d="M560 104 q25-26 50 0z"/><rect x="690" y="100" width="70" height="26"/><path d="M690 100 q35-30 70 0z"/><line x1="585" y1="80" x2="585" y2="70" stroke="var(--ink)" stroke-width="3"/><line x1="725" y1="72" x2="725" y2="60" stroke="var(--ink)" stroke-width="3"/></g>
+ <path d="M0 200 q200-14 400-4 t400 0 V300 H0Z" fill="var(--sand)"/>
+ ${huts}
+ <g transform="translate(14,140)"><path d="M150 120 q60 0 58-40 q-2-26-22-30" stroke="#d9572b" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M196 60 l14 10 M204 86 l16 2 M190 110 l12 10" stroke="#8a2f17" stroke-width="9" stroke-linecap="round"/>
+ <ellipse cx="110" cy="128" rx="58" ry="30" fill="#6b2416"/><ellipse cx="110" cy="112" rx="50" ry="18" fill="#d9572b"/><ellipse cx="72" cy="150" rx="13" ry="9" fill="#3b140c"/><ellipse cx="140" cy="150" rx="13" ry="9" fill="#3b140c"/>
+ <use href="#pip" x="22" y="-6" width="120" height="108"/></g>
+ </svg>`}
+function topBar(title,c){return `<div class="top" style="--c:${c}"><button class="btn ghost back">‹ Strand</button><h2>${esc(title)}</h2><span class="stars">★ <b class="sv">${S.stars}</b></span></div>`}
+function bindBack(){const b=app.querySelector('.back');if(b)b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()}}
+function home(){const all=ST.every(k=>S.st[k].g);const n=ST.filter(k=>S.st[k].g).length;
+ app.innerHTML=`<div class="hero"><div class="in"><h1>Pips Brighton-Reise</h1><p>${S.name?`Hi ${esc(S.name)}! `:''}${all?'Alle Hütten sind bunt – du bist bereit für die Englischarbeit! Probier die Generalprobe.':`Pip, der kleine Rote Panda, will zur Varndean School. Jede Strandhütte ist ein Thema deiner Englischarbeit. Schaffst du Stufe 1, wird die Hütte bunt: <b>${n} von 9</b>.`}</p>${scene()}</div></div>
+ <div class="wrap">${S.name?'':`<div class="card"><b>Wie heißt du?</b><div class="acts"><input class="in nm" maxlength="20" placeholder="Dein Name" autocomplete="off" style="flex:1"><button class="btn okn">Los geht’s</button></div></div>`}
+ <div class="grid">${ST.map(k=>{const m=META[k],s=S.st[k],pct=s.pp[s.lvl-1]/GOAL*100;return `<button class="tile" data-k="${k}" style="--c:${m.c}">${hutSVG(m.c,s.g)}<span style="flex:1"><b>${m.n}</b><small>${k==='vok'?(()=>{const [a,b]=deckCount('all');return `${a} von ${b} Wörtern sitzen`})():m.s}</small><span class="pr"><span class="bar"><i style="width:${pct}%"></i></span><em>Stufe ${s.lvl}${s.g===2?' · Meisterin':''}</em></span></span></button>`}).join('')}</div>
+ <div class="extra"><button class="tile ex gp"><span><b>Generalprobe</b><small>20 Aufgaben wie in der Arbeit${S.best>=0?` · Bestwert ${S.best}/20`:''}</small></span></button><button class="tile tr"><span><b>Mein Training</b><small>Was kann ich schon? Problemwörter üben</small></span></button></div>
+ <div class="foot"><span>★ ${S.stars} Sterne · <span class="store">${DBREF?'Fortschritt wird online gespeichert.':'Fortschritt wird auf diesem Gerät gespeichert – sichern oder übertragen unter „Mein Training“.'}</span></span><button class="btn ghost snd">Ton ${S.sound?'an':'aus'}</button></div></div>`;
+ app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>openStation(b.dataset.k));
+ app.querySelector('.gp').onclick=startExam;app.querySelector('.tr').onclick=stats;
+ app.querySelector('.snd').onclick=()=>{S.sound=!S.sound;save();home()};
+ const ok=app.querySelector('.okn');if(ok){const go=()=>{const v=app.querySelector('.nm').value.trim();if(v){S.name=v;save();home()}};ok.onclick=go;app.querySelector('.nm').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+ window.scrollTo(0,0)}
+let cur=null;
+function award(k,res){const s=S.st[k];s.n++;if(res.ok)s.ok++;let ev='';
+ if(res.ok&&res.first){S.stars++;const i=s.lvl-1,before=s.pp[i];s.pp[i]=Math.min(GOAL,before+1);
+  if(before<GOAL&&s.pp[i]>=GOAL){if(s.lvl===1&&!s.g){s.g=1;ev='stamp'}if(s.lvl<3){s.top=Math.max(s.top,s.lvl+1);s.lvl++;ev=ev||'up'}else{s.g=2;ev='master'}}}
+ save();return ev}
+const EVT={stamp:'Juhu! Deine Strandhütte ist jetzt bunt. Weiter geht’s mit <b>Stufe 2</b>.',up:'Stufe geschafft! Jetzt kommt <b>Stufe 3</b> – die schwerste.',master:'Meisterin! Pip hisst eine Fahne auf deiner Hütte.'};
+function openStation(k){cur=k;const m=META[k],s=S.st[k];
+ app.innerHTML=topBar(m.n,m.c)+`<div class="wrap" style="--c:${m.c}"><details class="rule"${s.n===0?' open':''}><summary>So geht’s</summary>${RULE[k]}</details>
+ <div class="chips lv">${[1,2,3].map(l=>`<button class="chip${l===s.lvl?' on':''}" data-l="${l}"${l>s.top?' disabled':''}>Stufe ${l}${l>s.top?' (noch zu)':''}</button>`).join('')}</div>
+ ${k==='vok'?`<div class="chips dk">${[['all','Alle'],...DECKS.map(d=>[d,V[d].n]),['bad','Meine Problemwörter']].map(([d,n])=>`<button class="chip${S.deck===d?' on':''}" data-d="${d}">${n}${d==='bad'?` (${Object.keys(S.bad).length})`:` · ${deckCount(d).join('/')}`}${deckDone(d)?' ✓':''}</button>`).join('')}</div>`:''}
+ ${k==='schreib'?`<div class="chips md"><button class="chip${S.mode!=='frei'?' on':''}" data-m="bau">Satz-Baukasten & Fehlerdetektiv</button><button class="chip${S.mode==='frei'?' on':''}" data-m="frei">Freies Schreiben</button></div>`:''}
+ <div class="prog"><span class="bar"><i class="pi"></i></span><b class="pt"></b></div>${k==='vok'?'<div class="prog"><span class="bar" style="--c:var(--ok)"><i class="ki"></i></span><b class="kt"></b></div>':''}<p class="rd muted" style="margin:6px 0 0;font-size:15px"></p><div id="area"></div><div class="nav"></div></div>`;
+ bindBack();round={n:0,ok:0};
+ app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{s.lvl=+b.dataset.l;save();openStation(k)});
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.deck=b.dataset.d;save();openStation(k)});
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();openStation(k)});
+ updProg();window.scrollTo(0,0);
+ if(k==='schreib'&&S.mode==='frei'){app.querySelector('.lv').hidden=true;app.querySelector('.prog').hidden=true;freeWrite()}else nextTask()}
+function updProg(){const ki=app.querySelector('.ki'),kt=app.querySelector('.kt');if(ki&&kt){const [a,b]=deckCount(S.deck);ki.style.width=(b?a/b*100:0)+'%';kt.textContent=S.deck==='bad'?`${b} Problemwörter übrig`:`${deckName(S.deck)}: ${a} von ${b} Wörtern sitzen`}
+ const s=S.st[cur],p=s.pp[s.lvl-1];const i=app.querySelector('.pi'),t=app.querySelector('.pt');if(i)i.style.width=(p/GOAL*100)+'%';if(t)t.textContent=p>=GOAL?`Stufe ${s.lvl} geschafft!`:`Stufe ${s.lvl}: ${p} / ${GOAL}`;const sv=app.querySelector('.sv');if(sv)sv.textContent=S.stars}
+function markWord(w,first,typed){const k=w[0];if(!first){S.bad[k]=(S.bad[k]||0)+1;delete S.known[k]}else{if(typed)S.known[k]=1;if(S.bad[k]){S.bad[k]--;if(S.bad[k]<=0)delete S.bad[k]}}save()}
+const deckName=d=>d==='all'?'Alle':d==='bad'?'Meine Problemwörter':V[d].n;
+function deckCount(d){const ws=uniqBy(d==='bad'?allW(DECKS).filter(w=>S.bad[w[0]]>0):deckWords(d));return [ws.filter(w=>S.known[w[0]]).length,ws.length]}
+const deckDone=d=>{if(d==='bad')return false;const [k,n]=deckCount(d);return n>0&&k===n};
+let round={n:0,ok:0};
+function nextTask(){const k=cur,s=S.st[k],area=$('#area'),nav=app.querySelector('.nav');nav.innerHTML='';
+ if(round.n>=10)round={n:0,ok:0};const rd=app.querySelector('.rd');if(rd)rd.textContent=`Runde: Aufgabe ${round.n+1} von 10`;
+ let t=null;try{t=GEN[k](s.lvl)}catch(e){console.error(e)}
+ if(!t){area.innerHTML='<div class="card">Hier gibt es gerade keine Aufgabe. Wähle ein anderes Paket.</div>';return}
+ runTask(t,area,res=>{const dB=k==='vok'&&deckDone(S.deck);if(t.w)markWord(t.w,res.first,t.type==='in');const ev=award(k,res);round.n++;if(res.first)round.ok++;updProg();
+  const dk=k==='vok'&&!dB&&deckDone(S.deck)?msg('up',`Paket komplett! Alle Wörter aus „${esc(deckName(S.deck))}“ sitzen. Such dir das nächste Paket aus.`):'';
+  const end=round.n>=10,ro=round.ok;
+  nav.innerHTML=`${ev?msg('up',EVT[ev]):''}${dk}${end?`<div class="card" style="width:100%;margin-top:0"><h3>Runde geschafft!</h3><p style="margin:6px 0 0"><b>${ro} von 10</b> beim ersten Versuch richtig. ${ro>=9?'Super stark!':ro>=7?'Sehr gut!':'Gut geübt – dranbleiben lohnt sich!'}</p><div class="acts"><button class="btn big nx">Noch eine Runde</button><button class="btn ghost hm">Zum Strand</button></div></div>`:'<button class="btn big nx">Weiter</button>'}`;
+  const hm=nav.querySelector('.hm');if(hm)hm.onclick=home;
+  if(dk)app.querySelectorAll('[data-d]').forEach(b=>{const d=b.dataset.d;if(d!=='bad')b.textContent=deckName(d)+' · '+deckCount(d).join('/')+(deckDone(d)?' ✓':'')});
+  if(ev){app.querySelectorAll('[data-l]').forEach(b=>{const l=+b.dataset.l;b.disabled=l>s.top;b.classList.toggle('on',l===s.lvl);b.textContent='Stufe '+l+(l>s.top?' (noch zu)':'')})}
+  const nx=nav.querySelector('.nx');nx.onclick=nextTask;setTimeout(()=>{try{nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)})}
+function freeWrite(){const area=$('#area'),p=PROMPTS[S.pr]||PROMPTS[0];
+ area.innerHTML=`<div class="chips">${PROMPTS.map((x,i)=>`<button class="chip${x===p?' on':''}" data-p="${i}">${x.t}${S.done[x.id]?' ✓':''}</button>`).join('')}</div>
+ <div class="card"><p class="lead">${p.task}</p><p class="muted">${p.de}</p><textarea id="tx" autocorrect="off" spellcheck="false" autocapitalize="sentences" placeholder="Write here …" aria-label="Dein Text"></textarea>
+ <div class="acts"><button class="btn chk">Pip prüft</button><button class="btn ghost mdl">Beispieltext</button></div><div class="fb"></div><div class="model" hidden><b>Beispiel:</b><br>${esc(p.model)}</div></div>`;
+ const tx=area.querySelector('#tx');tx.value=S.drafts[p.id]||'';tx.oninput=()=>{S.drafts[p.id]=tx.value;save()};
+ area.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.pr=+b.dataset.p;save();freeWrite()});
+ area.querySelector('.mdl').onclick=()=>{const m=area.querySelector('.model');m.hidden=!m.hidden};
+ area.querySelector('.chk').onclick=()=>{const r=coach(tx.value,p),fb=area.querySelector('.fb');
+  const allOk=r.checks.every(c=>c[0]);
+  let h=`<b>Pip hat nachgeschaut:</b><ul>${r.checks.map(([ok,m])=>`<li>${ok?'<span class="yes">✓</span>':'<span class="nope">○</span>'} ${m}</li>`).join('')}</ul>`;
+  h+=r.tips.length?`<b>Prüf mal diese Stellen:</b><ul>${r.tips.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<b>Pip hat keine typischen Fehler gefunden.</b><br>';
+  h+='<span class="muted">Pip findet nicht jeden Fehler. Lies deinen Text zum Schluss noch einmal langsam durch.</span>';
+  if(allOk&&!r.tips.length&&!S.done[p.id]){S.done[p.id]=1;const s=S.st.schreib;for(let i=0;i<3;i++)award('schreib',{ok:true,first:true});s.n-=3;s.ok-=3;save();h+='<br><b>Super Text! +3 Sterne und Fortschritt für die Schreib-Werkstatt.</b>'}
+  fb.innerHTML=msg(allOk&&!r.tips.length?'ok':'warn',h);const sv=app.querySelector('.sv');if(sv)sv.textContent=S.stars}}
+
+/* ---------- exam ---------- */
+const AREA2ST={'Hören':'hoer','Lesen':'lese','he/she/it':'hes','can/can’t':'can','have/has':'has','’s oder s’':'pos','Zahlen & Uhrzeit':'zeit','Wörter':'vok','Schreiben':'schreib'};
+function examList(){const L=[],A=(a,f)=>L.push({a,f});
+ for(let i=0;i<3;i++)A('Hören',()=>hoerGen(2));
+ readExam().forEach(t=>L.push({a:'Lesen',t}));
+ A('he/she/it',()=>hesSentence(true));A('he/she/it',()=>hesSpell(true));A('he/she/it',feMC);
+ A('can/can’t',()=>canGen(2));A('can/can’t',()=>canGen(1));
+ A('have/has',()=>hasGen(2));
+ A('’s oder s’',()=>posGen(1));A('’s oder s’',()=>posGen(2));
+ A('Zahlen & Uhrzeit',()=>zeitGen(2));A('Zahlen & Uhrzeit',()=>zeitGen(3));
+ for(let i=0;i<3;i++)A('Wörter',()=>vocTask(3,EXAMDECKS));
+ A('Schreiben',()=>ordTask(2));
+ return L}
+function startExam(){const list=examList();let i=0;const res=[];
+ app.innerHTML=topBar('Generalprobe','#d9572b')+`<div class="wrap"><div class="card">20 Aufgaben wie in der Arbeit: Hören, Lesen, Grammatik, Wörter, Zahlen und Schreiben. Jede Aufgabe hat nur <b>einen</b> Versuch – genau wie im Test. Du schaffst das!</div><div class="prog"><span class="bar"><i class="pi"></i></span><b class="pt">1 / ${list.length}</b></div><div id="area"></div><div class="nav"></div></div>`;
+ bindBack();
+ const step=()=>{const it=list[i],nav=app.querySelector('.nav');nav.innerHTML='';app.querySelector('.pt').textContent=`${i+1} / ${list.length}`;
+  let t=null;try{t=it.t||it.f()}catch(e){console.error(e)}if(!t){res.push([it.a,true]);i++;return i<list.length?step():examResult(res)}
+  t={...t,tag:it.a};
+  runTask(t,$('#area'),r=>{res.push([it.a,r.ok]);if(t.w)markWord(t.w,r.ok,t.type==='in');app.querySelector('.pi').style.width=(res.length/list.length*100)+'%';
+   nav.innerHTML=`<button class="btn big nx">${i<list.length-1?'Weiter':'Auswertung'}</button>`;const nx=nav.querySelector('.nx');
+   nx.onclick=()=>{i++;if(i<list.length){step();window.scrollTo(0,0)}else examResult(res)};setTimeout(()=>{try{nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)},true)};
+ step()}
+function examResult(res){const sc=res.filter(r=>r[1]).length,tot=res.length;const first=S.best<0;S.best=Math.max(S.best,sc);save();
+ const ar={};res.forEach(([a,ok])=>{ar[a]=ar[a]||[0,0];ar[a][1]++;if(ok)ar[a][0]++});
+ const weak=Object.entries(ar).filter(([a,[o,n]])=>o<n);
+ const txt=sc>=18?'Wow! Du bist richtig gut vorbereitet.':sc>=14?'Sehr gut! Nur noch ein paar Kleinigkeiten.':sc>=10?'Gut gemacht! Mit etwas Üben wird es noch besser.':'Guter Anfang! Üb die Stationen unten noch einmal – dann klappt es.';
+ app.innerHTML=topBar('Auswertung','#d9572b')+`<div class="wrap"><div class="card" style="text-align:center"><svg viewBox="0 0 100 90" width="90" aria-hidden="true"><use href="#pip"/></svg><div class="big">${sc} von ${tot}</div><p class="lead">${txt}</p>${!first&&sc>=S.best?'<p>Neuer Bestwert!</p>':''}</div>
+ <div class="card"><h3>So lief es</h3>${Object.entries(ar).map(([a,[o,n]])=>`<div class="stat"><span>${a}</span><span class="bar" style="--c:${o===n?'var(--ok)':o/n>=.5?'#ffc94a':'var(--no)'}"><i style="width:${o/n*100}%"></i></span><b>${o}/${n}</b></div>`).join('')}</div>
+ ${weak.length?`<div class="card"><h3>Üb noch einmal</h3><div class="chips">${uniq(weak.map(([a])=>AREA2ST[a])).map(k=>`<button class="chip" data-k="${k}" style="--c:${META[k].c}">${META[k].n}</button>`).join('')}</div></div>`:''}
+ <div class="acts"><button class="btn big again">Noch eine Generalprobe</button><button class="btn ghost home2">Zum Strand</button></div></div>`;
+ bindBack();app.querySelector('.again').onclick=startExam;app.querySelector('.home2').onclick=home;
+ app.querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>openStation(b.dataset.k));window.scrollTo(0,0)}
+function stats(){const bad=Object.entries(S.bad).sort((a,b)=>b[1]-a[1]);const all=allW(DECKS);
+ app.innerHTML=topBar('Mein Training','#1d8fa3')+`<div class="wrap"><div class="card"><h3>Meine Stationen</h3>${ST.map(k=>{const s=S.st[k],q=s.n?Math.round(s.ok/s.n*100):0;return `<div class="stat"><span>${META[k].n}<br><small class="muted">Stufe ${s.lvl}${s.g===2?' · Meisterin':s.g?' · Hütte bunt':''}</small></span><span class="bar" style="--c:${META[k].c}"><i style="width:${q}%"></i></span><b>${s.n?q+' %':'–'}</b></div>`}).join('')}<p class="muted">Der Balken zeigt, wie viel Prozent deiner Antworten richtig waren.</p></div>
+ <div class="card"><h3>Meine Problemwörter (${bad.length})</h3>${bad.length?`<ul class="words">${bad.slice(0,30).map(([e])=>{const w=all.find(x=>x[0]===e);return `<li><b>${esc(e)}</b> – ${esc(w?w[1]:'')}</li>`}).join('')}</ul><button class="btn pw">Problemwörter üben</button>`:'<p>Noch keine – super!</p>'}</div>
+ <div class="card"><h3>Generalprobe</h3><p>${S.best>=0?`Dein Bestwert: <b>${S.best} von 20</b>`:'Noch nicht gemacht.'}</p></div>
+ <div class="card"><h3>Spielstand übertragen</h3><p class="muted">So kommt dein Fortschritt vom iPad aufs iPhone (oder umgekehrt) – und du hast eine Sicherung, falls mal etwas verloren geht.</p><div class="acts"><button class="btn ghost cpc">Code kopieren</button></div><p class="muted cpm"></p><p class="lead" style="margin:12px 0 0">Code vom anderen Gerät einfügen:</p><textarea class="inc" style="min-height:90px;font-size:15px" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Code einfügen"></textarea><div class="acts"><button class="btn ghost ing">Übernehmen</button></div><p class="muted inm"></p></div></div>`;
+ {const cpc=app.querySelector('.cpc'),inc=app.querySelector('.inc');cpc.onclick=()=>{const c=encS(),m=app.querySelector('.cpm'),fb=()=>{inc.value=c;inc.select();m.textContent='Der Code steht im Feld unten – markieren und kopieren.'};try{navigator.clipboard.writeText(c).then(()=>{m.textContent='Kopiert! Füge den Code auf dem anderen Gerät unter „Mein Training“ ein – oder heb ihn in den Notizen auf.'},fb)}catch(e){fb()}};
+ app.querySelector('.ing').onclick=()=>{const d=decS(inc.value),m=app.querySelector('.inm');if(!d){m.textContent='Das ist kein gültiger Code. Kopiere ihn bitte noch einmal vollständig.';return}if(score(d)<score(S)&&!inc.dataset.ok){inc.dataset.ok=1;m.textContent='Achtung: Auf diesem Gerät ist schon mehr Fortschritt. Tippe noch einmal auf „Übernehmen“, wenn du den Code trotzdem nehmen willst.';return}adopt(d);save();m.textContent='Übernommen!';setTimeout(stats,1000)}}
+ bindBack();const pw=app.querySelector('.pw');if(pw)pw.onclick=()=>{S.deck='bad';S.st.vok.lvl=Math.min(S.st.vok.top,3);save();openStation('vok')};window.scrollTo(0,0)}
+home();
+}
+</script>
+</body>
+</html>
