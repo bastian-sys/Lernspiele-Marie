@@ -29,6 +29,7 @@ button{font:inherit;color:inherit}
 .hero{background:var(--sea2);padding:22px max(4vw,14px) 0}
 .hero .in{max-width:1000px;margin:0 auto}
 .hero p{margin:6px 0 12px;font-size:18px}
+.allg{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;margin-bottom:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;text-decoration:none}
 .scene{display:block;width:100%;height:auto;max-height:340px}
 .btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;background:var(--panda);color:#fff;font-weight:800;cursor:pointer;font-size:17px}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
@@ -547,7 +548,7 @@ function scene(){const huts=ST.map((k,i)=>`<g transform="translate(${236+i*62},1
 function topBar(title,c){return `<div class="top" style="--c:${c}"><button class="btn ghost back">‹ Strand</button><h2>${esc(title)}</h2><span class="stars">★ <b class="sv">${S.stars}</b></span></div>`}
 function bindBack(){const b=app.querySelector('.back');if(b)b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()}}
 function home(){const all=ST.every(k=>S.st[k].g);const n=ST.filter(k=>S.st[k].g).length;
- app.innerHTML=`<div class="hero"><div class="in"><h1>Pips Brighton-Reise</h1><p>${S.name?`Hi ${esc(S.name)}! `:''}${all?'Alle Hütten sind bunt – du bist bereit für die Englischarbeit! Probier die Generalprobe.':`Pip, der kleine Rote Panda, will zur Varndean School. Jede Strandhütte ist ein Thema deiner Englischarbeit. Schaffst du Stufe 1, wird die Hütte bunt: <b>${n} von 9</b>.`}</p>${scene()}</div></div>
+ app.innerHTML=`<div class="hero"><div class="in"><a class="allg" href="../">← Alle Lernspiele</a><h1>Pips Brighton-Reise</h1><p>${S.name?`Hi ${esc(S.name)}! `:''}${all?'Alle Hütten sind bunt – du bist bereit für die Englischarbeit! Probier die Generalprobe.':`Pip, der kleine Rote Panda, will zur Varndean School. Jede Strandhütte ist ein Thema deiner Englischarbeit. Schaffst du Stufe 1, wird die Hütte bunt: <b>${n} von 9</b>.`}</p>${scene()}</div></div>
  <div class="wrap">${S.name?'':`<div class="card"><b>Wie heißt du?</b><div class="acts"><input class="in nm" maxlength="20" placeholder="Dein Name" autocomplete="off" style="flex:1"><button class="btn okn">Los geht’s</button></div></div>`}
  <div class="grid">${ST.map(k=>{const m=META[k],s=S.st[k],pct=s.pp[s.lvl-1]/GOAL*100;return `<button class="tile" data-k="${k}" style="--c:${m.c}">${hutSVG(m.c,s.g)}<span style="flex:1"><b>${m.n}</b><small>${k==='vok'?(()=>{const [a,b]=deckCount('all');return `${a} von ${b} Wörtern sitzen`})():m.s}</small><span class="pr"><span class="bar"><i style="width:${pct}%"></i></span><em>Stufe ${s.lvl}${s.g===2?' · Meisterin':''}</em></span></span></button>`}).join('')}</div>
  <div class="extra"><button class="tile ex gp"><span><b>Generalprobe</b><small>20 Aufgaben wie in der Arbeit${S.best>=0?` · Bestwert ${S.best}/20`:''}</small></span></button><button class="tile tr"><span><b>Mein Training</b><small>Was kann ich schon? Problemwörter üben</small></span></button></div>
