@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Zeitreise-Akademie</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mathe">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhliche Uhrmacher-Werkstatt, ermutigend, klar, für eine Fünftklässlerin
+   IDEA: Professor Ticks kaputte Zeitmaschine – jede Station liefert ein Zahnrad
+   PICTURE: die Zeitmaschine mit 7 Zahnrad-Fächern, interaktive Uhren, Zug, Tresor
+   COLOUR and TYPE: Petrol-Grund, Sonnengelb, Koralle; Baloo 2 rund und kräftig
+   LAYOUT: eine Spalte, große Tasten, Karte → Station → Aufgabe */
+:root{color-scheme:light dark;--bg:light-dark(#0f5560,#072a31);--bg2:light-dark(#0b4650,#05222a);--card:light-dark(#fff8ea,#15333c);--ink:light-dark(#1b2a33,#f3ecdf);--mut:light-dark(#5d6b72,#a9b8bc);--line:light-dark(#e3d4b6,#2d505a);--field:light-dark(#ffffff,#0c252c);--sun:#ffc93c;--cor:#ff6b4a;--ok:#22a565;--no:#d9472f;--on:#f6f0e2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.45 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 0%,rgba(255,201,60,.16),transparent 45%),radial-gradient(circle at 100% 100%,rgba(255,107,74,.14),transparent 50%),var(--bg)}
+#app{max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 40px}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:800}
+h1{font-size:clamp(32px,7vw,46px);text-wrap:balance}
+h2{font-size:24px}
+small{font-size:14px}
+button{font:inherit;color:inherit}
+.btn{font-weight:700;border:0;border-radius:14px;padding:8px 18px;min-height:46px;background:var(--sun);color:#2a1d00;box-shadow:0 4px 0 #c08a0c;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c08a0c}
+.btn:focus-visible,.tile:focus-visible,.opt:focus-visible,.tok:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn.cor{background:var(--cor);color:#fff;box-shadow:0 4px 0 #b94328}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.small{min-height:40px;padding:4px 12px;font-size:15px}
+.btn.big{font-size:20px;padding:10px 26px}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top .ttl{flex:1;display:flex;align-items:center;gap:10px}
+.top .ttl svg{width:40px;height:40px;flex:none;color:var(--sc,var(--sun))}
+.stars{background:rgba(0,0,0,.22);border-radius:99px;padding:4px 14px;font-weight:800;white-space:nowrap}
+.stars b{color:var(--sun)}
+.charge{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.bar{flex:1;height:16px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sc,var(--sun));border-radius:99px;transition:width .5s}
+.charge svg{width:34px;height:34px;flex:none}
+.intro{margin:0 0 14px;color:var(--on);opacity:.92}
+.allg{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;margin-bottom:8px;border-radius:14px;box-shadow:inset 0 0 0 2px currentColor;color:var(--on);font-weight:700;text-decoration:none}
+/* map */
+.hero{display:grid;gap:6px;margin:6px 0 10px}
+.hero p{margin:0;opacity:.9}
+.machine{width:100%;height:auto;display:block;margin:4px 0 8px}
+.spin{animation:sp 6s linear infinite;transform-box:fill-box;transform-origin:center}
+.spin.r{animation-direction:reverse}
+@keyframes sp{to{transform:rotate(360deg)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.tile{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:20px;padding:14px;background:var(--card);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.22);cursor:pointer;min-height:84px}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.tile .ico{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;background:var(--sc);color:#1b2a33}
+.tile .ico svg{width:34px;height:34px}
+.tile b{display:block;font-size:19px;line-height:1.1}
+.tile small{color:var(--mut);display:block;line-height:1.2}
+.tile .mini{display:flex;align-items:center;gap:6px;margin-top:6px}
+.tile .mini .bar{height:8px;background:var(--line)}
+.lv{font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.extra .tile{background:var(--sun);color:#2a1d00}
+.extra .tile small{color:#5c4300}
+/* tasks */
+.lead{margin:0 0 10px;font-weight:700;color:var(--mut);font-size:16px}
+.eq{font-size:24px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:8px;line-height:1.3}
+.in{font:inherit;font-size:24px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);padding:2px 4px;min-height:48px;-moz-appearance:textfield}
+.in:focus{outline:3px solid var(--sun);border-color:var(--sun)}
+.in:disabled{opacity:1;background:transparent;border-style:dashed}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fb:empty{display:none}
+.msg{margin-top:14px;padding:12px 14px;border-radius:14px;font-weight:600;line-height:1.4}
+.msg.ok{background:light-dark(#d8f5e5,#174a33);color:light-dark(#0e5a33,#c9f5dc)}
+.msg.warn{background:light-dark(#fff0c9,#4a3a10);color:light-dark(#6b4b00,#ffe7a3)}
+.msg.no{background:light-dark(#ffe1da,#4f2219);color:light-dark(#842312,#ffd5cb)}
+.msg.info{background:light-dark(#e3f1f4,#173d47);color:light-dark(#134651,#cdeef5)}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.nextw{display:flex;justify-content:flex-end;margin-top:14px}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:14px;padding:10px 14px;text-align:left;font-weight:600;min-height:48px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:light-dark(#d8f5e5,#174a33)}
+.opt.wrong{border-color:var(--no);opacity:.6;text-decoration:line-through}
+/* clock */
+.clk{width:min(100%,240px);height:auto;display:block;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.clk .face{fill:light-dark(#fff,#0f2a31);stroke:var(--ink);stroke-width:4}
+.clk .tk{stroke:var(--ink);stroke-width:1}.clk .tk.b{stroke-width:3}
+.clk text{fill:var(--ink);font:700 15px "Baloo 2",sans-serif;text-anchor:middle;dominant-baseline:central}
+.clk .hh line{stroke:var(--ink);stroke-width:8;stroke-linecap:round}
+.clk .mh line{stroke:var(--cor);stroke-width:5;stroke-linecap:round}
+.clk.drag .mh line{stroke-width:6}
+.clk .grab{fill:var(--cor);opacity:.25}
+.clkrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:560px){.clkrow{grid-template-columns:1fr}}
+.hbtn{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.target{font-size:36px;font-weight:800;line-height:1.1;color:var(--cor)}
+/* table + train */
+.tbl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.tbl>div{padding:10px 6px;text-align:center;display:grid;gap:4px;align-content:start;justify-items:center}
+.tbl>div+div{border-left:2px solid var(--line)}
+.tbl small{background:#f3b98b;color:#4a2a10;border-radius:8px;padding:0 8px;font-weight:700}
+.tbl b{font-size:22px;white-space:nowrap}
+.tbl .in{font-size:20px}
+.train{margin-top:16px;padding:12px;border-radius:16px;background:light-dark(#eef6f2,#0f2a31)}
+.rail{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;min-height:64px;padding-bottom:10px;border-bottom:4px dashed var(--mut)}
+.loco{background:var(--cor);color:#fff;border-radius:12px 22px 6px 6px;padding:6px 12px;font-weight:800;white-space:nowrap;position:relative}
+.loco small{display:block;font-size:12px;opacity:.9;line-height:1}
+.wag{background:var(--sun);color:#2a1d00;border-radius:8px;padding:4px 8px;font-weight:800;font-size:15px;white-space:nowrap;animation:pop .25s}
+.wag.h{background:#6ec6ff}
+@keyframes pop{from{transform:scale(.4)}}
+.jb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.jsum{margin:8px 0 0;font-weight:700}
+/* division */
+.divw{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding:6px 0}
+.dg{--c:min(26px,6.6vw);font:800 calc(var(--c)*.82)/1 ui-monospace,"SF Mono",Menlo,monospace;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:var(--c) var(--c);padding:0 2px 2px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gr{display:flex;white-space:nowrap}
+.gr i{font-style:normal;width:var(--c);height:var(--c);display:grid;place-items:center;flex:none}
+.gr i.ul{box-shadow:inset 0 -3px 0 var(--ink)}
+.gr i.hl{background:rgba(255,201,60,.55);border-radius:4px}
+.gr i.qd{color:#1f78c8}
+.gr i.down{color:var(--cor)}
+.gr i.rest{color:var(--ok)}
+.gr .tail{font-style:normal;color:#1f78c8;padding-left:4px;display:flex;align-items:center;white-space:nowrap}
+.ladder{font-weight:700;font-size:16px;line-height:1.5;color:#1f78c8;border-left:3px solid #1f78c8;padding-left:8px;white-space:nowrap}
+.ask{margin-top:12px;font-size:22px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* sorter */
+.arena{display:grid;gap:14px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bin{border:0;border-radius:18px;padding:14px 8px;min-height:96px;font-weight:800;font-size:19px;line-height:1.15;cursor:pointer;display:grid;place-items:center;gap:2px}
+.bin small{font-weight:600;font-size:14px;opacity:.85}
+.bin.p{background:#6ec6ff;color:#0d2b40;box-shadow:0 5px 0 #3b8fc4}
+.bin.s{background:#ff8fb1;color:#4a0d22;box-shadow:0 5px 0 #c85479}
+.bin:active{transform:translateY(3px)}
+.scard{min-height:130px;display:grid;place-items:center;text-align:center;font-size:23px;font-weight:800;padding:18px;border-radius:20px;background:var(--field);border:3px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .2s}
+.hud{display:flex;justify-content:space-between;font-weight:800;color:var(--mut)}
+.combo{color:var(--cor)}
+/* detective */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.steps span{font-size:14px;font-weight:800;border-radius:99px;padding:2px 12px;background:var(--line);color:var(--mut)}
+.steps span.on{background:var(--cor);color:#fff}
+.steps span.done{background:var(--ok);color:#fff}
+.case{font-size:19px;line-height:1.7;margin:0}
+.tok{border:2px dashed var(--mut);background:transparent;border-radius:10px;padding:0 6px;font-weight:800;cursor:pointer;color:var(--ink);line-height:1.5}
+.tok.sel{background:var(--sun);border-style:solid;border-color:#c08a0c;color:#2a1d00}
+.tok.miss{border-color:var(--no);border-style:solid}
+.tok.extra{text-decoration:line-through}
+.note{margin-top:14px;border-radius:14px;padding:10px 14px;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 30px;background-color:var(--field);border:2px solid var(--line);font-weight:600}
+.note div{line-height:30px}
+.note .k{color:var(--cor);font-weight:800}
+.stp{margin-top:12px;font-size:19px;font-weight:700}
+.stp .eq{font-size:22px;margin-top:6px}
+/* stats, overlay */
+.st-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:2px solid var(--line)}
+.st-row:last-child{border:0}
+.st-row svg{width:30px;height:30px}
+.st-row .bar{background:var(--line);height:12px}
+.st-row .bar i{background:var(--ok)}
+.pct{font-weight:800;white-space:nowrap;text-align:right;min-width:5.5em}
+.ov{position:fixed;inset:0;background:rgba(4,25,30,.72);display:grid;place-items:center;z-index:20;padding:20px}
+.ov .card{max-width:420px;text-align:center;animation:pop .3s}
+.ov svg{width:110px;height:110px}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.welcome{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.welcome .in{flex:1;min-width:160px;text-align:left;font-size:20px}
+.foot{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;opacity:.85;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const p2=n=>String(n).padStart(2,'0');
+const md=m=>((m%1440)+1440)%1440;
+const tod=m=>{m=md(m);return Math.floor(m/60)+':'+p2(m%60)};
+const dur=m=>{const h=Math.floor(m/60),x=m%60;return h?(x?`${h} h ${x} min`:`${h} h`):`${x} min`};
+const dhm=m=>{const d=Math.floor(m/1440),h=Math.floor(m%1440/60),x=m%60;return [d?d+' d':'',h?h+' h':'',x?x+' min':''].filter(Boolean).join(' ')||'0 min'};
+const fN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const I=(k,w=3,ph='')=>`<input class="in" data-k="${k}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="${ph}" style="width:${(w*0.75+1.3).toFixed(2)}em">`;
+const ID=(k,w=4)=>`<input class="in" data-k="${k}" inputmode="decimal" autocomplete="off" style="width:${(w*0.75+1.3).toFixed(2)}em">`;
+const num=s=>{s=String(s).replace(/\s/g,'').replace(',','.');return s===''?NaN:Number(s)};
+const fr=(b,u)=>{const k=Math.round(Math.log10(u));if(k<=0)return fN(b);const s=String(b).padStart(k+1,'0');const f=s.slice(-k).replace(/0+$/,'');return fN(+s.slice(0,-k))+(f?','+f:'')};
+const fD=x=>Number.isInteger(x)?fN(x):String(+x.toFixed(6)).replace('.',',');
+const TI=()=>`<span style="white-space:nowrap">${I('h',2)} : ${I('m',2)} Uhr</span>`;
+const HM=()=>`<span style="white-space:nowrap">${I('h',2)} h ${I('m',2)} min</span>`;
+const PRAISE=['Super!','Klasse!','Genau richtig!','Stark!','Spitze!','Perfekt!','Bravo!','Richtig – weiter so!'];
+const msg=(c,t)=>`<div class="msg ${c}">${t}</div>`;
+
+/* ---------- Speicher ---------- */
+const KEY='zeitreise-akademie-v1';
+const ST=['uhr','einheit','mass','zug','labor','groessen','tresor','sort','detektiv'];
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.st)S={name:'',stars:0,st:{},stats:{},best:{sort:0,exam:-1},sound:true};
+fixS(S);
+function fixS(c){c.st=c.st||{};c.stats=c.stats||{};c.best=c.best||{sort:0,exam:-1};ST.forEach(k=>{c.st[k]=c.st[k]||{p:0,lvl:1,g:0}});return c}
+let CL=null,clT=null,clBusy=false,clDirty=false,SYNC='local';
+const setSync=x=>{SYNC=x;const e=document.getElementById('sync');if(e)e.textContent=syncTxt()};
+const syncTxt=()=>SYNC==='ok'?'Spielstand ist im Claude-Konto gesichert ✓':SYNC==='err'?'Sichern gerade nicht möglich – wird wiederholt.':'Spielstand auf diesem Gerät gespeichert – sichern unter „Mein Training“.';
+async function flush(){if(!CL||clBusy||!clDirty)return;clBusy=true;clDirty=false;try{await CL.set({s:JSON.stringify(S),t:Date.now()});setSync('ok')}catch(e){setSync('err');clDirty=true;setTimeout(flush,8000)}clBusy=false;if(clDirty)flush()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CL){clDirty=true;clearTimeout(clT);clT=setTimeout(flush,1200)}};
+async function cloudInit(){
+  for(let i=0;i<25&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,200));
+  if(!(window.claude&&window.claude.use))return;
+  try{const [db,us]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!us)return;const id=await us.id();if(!id)return;
+    const ref=db.collection('data/users/'+id).doc('spielstand');const snap=await ref.get();CL=ref;
+    let c=null;if(snap.exists){try{c=JSON.parse(snap.data().s)}catch(e){}}
+    if(c&&c.st&&(c.stars||0)>(S.stars||0)){S=fixS(c);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSync('ok');if(cur===null)showMap()}
+    else if((S.stars||0)>0){clDirty=true;flush()}else setSync('ok');
+  }catch(e){CL=null}
+}
+const record=(k,ok)=>{const s=S.stats[k]=S.stats[k]||[0,0];s[ok?0:1]++};
+
+/* ---------- Ton ---------- */
+let AC=null;
+function beep(ok){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[523,659,784]:[240,180]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'square';o.frequency.value=f;o.connect(g);g.connect(AC.destination);const s=t+i*0.09;g.gain.setValueAtTime(ok?0.12:0.05,s);g.gain.exponentialRampToValueAtTime(0.001,s+0.18);o.start(s);o.stop(s+0.2)})}catch(e){}}
+
+/* ---------- Symbole ---------- */
+const ICO={
+uhr:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/></svg>',
+einheit:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h16M8 28h16M10 4c0 7 12 7 12 12s-12 5-12 12M22 4c0 7-12 7-12 12s12 5 12 12"/></svg>',
+zug:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="4" y="8" width="16" height="14" rx="3"/><path d="M20 14h6l2 4v4h-8"/><circle cx="9" cy="25" r="2.5"/><circle cx="23" cy="25" r="2.5"/></svg>',
+labor:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4h8M13 4v9L6 26a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-13V4M9 20h14"/></svg>',
+tresor:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="5" width="24" height="22" rx="3"/><circle cx="16" cy="16" r="6"/><path d="M16 10v3M16 19v3M10 16h3M19 16h3"/></svg>',
+sort:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M3 18h10v10H3zM19 18h10v10H19zM16 4v8M11 8l5 5 5-5"/></svg>',
+mass:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="10" width="26" height="12" rx="2"/><path d="M9 10v5M15 10v7M21 10v5"/></svg>',
+groessen:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 4v24M10 28h12M5 9h22M5 9l-3 9h6zM27 9l-3 9h6z"/></svg>',
+detektiv:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="13" cy="13" r="9"/><path d="M20 20l8 8"/></svg>'
+};
+const META={
+uhr:{n:'Uhrenturm',s:'Uhren ablesen & stellen',c:'#ffc93c',intro:'Lies Uhren ab und dreh den langen Zeiger an die richtige Stelle. Jede Uhrzeit gibt es zweimal am Tag!'},
+einheit:{n:'Einheiten-Schmiede',s:'s · min · h · d · Jahre',c:'#ff8f5a',intro:'Merke: 60 s = 1 min · 60 min = 1 h · 24 h = 1 d · 7 d = 1 Woche · 365 d = 1 Jahr.'},
+mass:{n:'Maß-Werkstatt',s:'Längen & Gewichte umrechnen',c:'#c6f36b',intro:'Länge: 1 km = 1000 m · 1 m = 10 dm · 1 dm = 10 cm · 1 cm = 10 mm. Gewicht: 1 t = 1000 kg · 1 kg = 1000 g · 1 g = 1000 mg. Kommazahlen tippst du mit Komma ein.'},
+groessen:{n:'Größen-Markt',s:'Ordnen, runden, rechnen, Maßstab',c:'#ffa8a8',intro:'Bring immer zuerst alles auf die <b>gleiche Einheit</b> – dann ordnen, runden oder rechnen. Ordnungsketten schreibst du mit >.'},
+zug:{n:'Zeitstrahl-Express',s:'Anfang, Dauer, Ende',c:'#6ec6ff',intro:'Finde die fehlende Zeit. Der Zug hilft: Häng Wagen an und schau, wo die Lok ankommt.'},
+labor:{n:'Rechen-Labor',s:'Mit Zeitspannen rechnen',c:'#7be0b6',intro:'Rechne Stunden und Minuten getrennt. 60 min ergeben 1 h Übertrag – und beim Abziehen tauschst du 1 h in 60 min.'},
+tresor:{n:'Teilungs-Tresor',s:'Schriftlich dividieren',c:'#b9a2ff',intro:'Knack den Tresor Schritt für Schritt: Wie oft passt es? Malnehmen, abziehen, nächste Ziffer runterholen.'},
+sort:{n:'Zeit-Sortierer',s:'Zeitpunkt oder Zeitspanne?',c:'#ff8fb1',intro:'Wann passiert etwas? → Zeitpunkt. Wie lange dauert es? → Zeitspanne. Tipp oder wisch die Karte in die richtige Kiste!'},
+detektiv:{n:'Detektivbüro',s:'Textaufgaben knacken',c:'#ffd77a',intro:'Löse jeden Fall wie ein Profi: gegeben → gesucht → Rechnung → Antwortsatz.'}
+};
+
+function gearPath(cx,cy,r,t=8){let d='';const n=t*4;for(let i=0;i<n;i++){const a=i*2*Math.PI/n-Math.PI/n/2,rr=(i%4<2)?r:r*0.78;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}const h=r*0.34;return d+`Z M${cx+h} ${cy} A${h} ${h} 0 1 0 ${cx-h} ${cy} A${h} ${h} 0 1 0 ${cx+h} ${cy}Z`}
+const gearSVG=(c,filled=true)=>`<svg viewBox="0 0 40 40"><path d="${gearPath(20,20,17)}" fill="${filled?c:'none'}" fill-rule="evenodd" stroke="${filled?'rgba(0,0,0,.35)':'rgba(255,255,255,.5)'}" stroke-width="2" ${filled?'':'stroke-dasharray="3 3"'}/></svg>`;
+
+function machineSVG(){
+  const all=ST.every(k=>S.st[k].g>0);
+  let g='';
+  ST.forEach((k,i)=>{const a=Math.PI+(i+0.5)*Math.PI/ST.length,x=200+150*Math.cos(a),y=152+120*Math.sin(a),f=S.st[k].g>0;
+    g+=`<path class="${f&&all?'spin'+(i%2?' r':''):''}" d="${gearPath(x,y,f?20:18)}" fill="${f?META[k].c:'none'}" fill-rule="evenodd" stroke="${f?'rgba(0,0,0,.35)':'rgba(246,240,226,.55)'}" stroke-width="2.5" ${f?'':'stroke-dasharray="5 4"'}/>`;
+    if(S.st[k].g>1)g+=`<text x="${x}" y="${y+40}" fill="#f6f0e2" font-size="13" font-weight="800" text-anchor="middle">×${S.st[k].g}</text>`});
+  const now=new Date(),hm=now.getHours()%12*30+now.getMinutes()/2,mm=now.getMinutes()*6;
+  return `<svg class="machine" viewBox="0 0 400 240" aria-label="Zeitmaschine mit Zahnrädern">
+  <ellipse cx="200" cy="216" rx="150" ry="10" fill="rgba(0,0,0,.25)"/>
+  <rect x="96" y="186" width="208" height="26" rx="10" fill="#c98a2c"/><rect x="96" y="186" width="208" height="8" rx="4" fill="#e9b25a"/>
+  <rect x="150" y="166" width="100" height="24" rx="6" fill="#8b5a1e"/>
+  <circle cx="200" cy="124" r="62" fill="#e9b25a"/><circle cx="200" cy="124" r="52" fill="#fff8ea"/>
+  ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${200+44*Math.sin(a)}" y1="${124-44*Math.cos(a)}" x2="${200+49*Math.sin(a)}" y2="${124-49*Math.cos(a)}" stroke="#1b2a33" stroke-width="3"/>`}).join('')}
+  <line x1="200" y1="124" x2="200" y2="96" stroke="#1b2a33" stroke-width="7" stroke-linecap="round" transform="rotate(${hm} 200 124)"/>
+  <line x1="200" y1="124" x2="200" y2="84" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round" transform="rotate(${mm} 200 124)"/>
+  <circle cx="200" cy="124" r="5" fill="#1b2a33"/>${g}</svg>`;
+}
+
+/* ---------- Uhr ---------- */
+function clockSVG(t,ticks=true){
+  let s='<svg class="clk" viewBox="0 0 200 200"><circle class="face" cx="100" cy="100" r="94"/>';
+  if(ticks)for(let i=0;i<60;i++){const a=i*Math.PI/30,b=i%5===0;s+=`<line class="tk ${b?'b':''}" x1="${100+(b?81:86)*Math.sin(a)}" y1="${100-(b?81:86)*Math.cos(a)}" x2="${100+90*Math.sin(a)}" y2="${100-90*Math.cos(a)}"/>`}
+  for(let n=1;n<=12;n++){const a=n*Math.PI/6;s+=`<text x="${(100+68*Math.sin(a)).toFixed(1)}" y="${(100-68*Math.cos(a)).toFixed(1)}">${n}</text>`}
+  s+=`<g class="hh" transform="rotate(${(t%720)/2} 100 100)"><line x1="100" y1="110" x2="100" y2="52"/></g><g class="mh" transform="rotate(${(t%60)*6} 100 100)"><circle class="grab" cx="100" cy="26" r="0"/><line x1="100" y1="112" x2="100" y2="22"/></g><circle cx="100" cy="100" r="6" fill="var(--ink)"/></svg>`;
+  return s;
+}
+const NW=['zwölf','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'];
+function words(t){const h=Math.floor(t/60)%12,m=t%60,H=NW[h],N=NW[(h+1)%12];
+  return {0:(h===1?'ein':H)+' Uhr',5:'fünf nach '+H,10:'zehn nach '+H,15:'Viertel nach '+H,20:'zwanzig nach '+H,25:'fünf vor halb '+N,30:'halb '+N,35:'fünf nach halb '+N,40:'zwanzig vor '+N,45:'Viertel vor '+N,50:'zehn vor '+N,55:'fünf vor '+N}[m]}
+
+function clockRead(l){
+  const t=R(1,11)*60+(l===1?R(0,11)*5:R(0,59));
+  return {q:`<p class="lead">Lies die Uhr ab. Gib beide Uhrzeiten an!</p><div class="clkrow">${clockSVG(t)}<div class="eq" style="font-size:20px;display:grid;gap:12px">
+   <div>früh / vormittags<br><span style="white-space:nowrap">${I('ah',2)} : ${I('am',2)} Uhr</span></div>
+   <div>nachmittags / abends<br><span style="white-space:nowrap">${I('bh',2)} : ${I('bm',2)} Uhr</span></div></div></div>`,
+   check:v=>v.ah*60+v.am===t&&v.bh===v.ah+12&&v.bm===v.am,
+   hint:'Der kurze Zeiger zeigt die Stunde – steht er zwischen zwei Zahlen, gilt die kleinere! Der lange Zeiger zeigt die Minuten (jede Zahl = 5 min). Nachmittags rechnest du +12.',
+   sol:`Kurzer Zeiger: kurz nach der ${Math.floor(t/60)} → ${Math.floor(t/60)} Uhr. Langer Zeiger: ${t%60} Minuten.<br>→ <b>${tod(t)} Uhr</b> und <b>${tod(t+720)} Uhr</b>`};
+}
+function clockSet(l){
+  const useWords=l>=2&&Math.random()<0.5;
+  const snap=l===1||useWords?5:1;
+  let T=R(1,11)*60+(snap===5?R(0,11)*5:R(0,59));
+  const pm=Math.random()<0.5;
+  const label=useWords?words(T):tod(pm?T+720:T)+' Uhr';
+  return {mount(el,done){
+    let cur=R(0,143)*5;if(cur===T)cur+=35;
+    el.innerHTML=`<div class="card"><p class="lead">Dreh den langen roten Zeiger! Der kurze Zeiger läuft von allein mit.</p>
+    <div class="clkrow"><div>${clockSVG(cur)}<div class="hbtn"><button class="btn small ghost" data-d="-60">− 1 h</button><button class="btn small ghost" data-d="60">+ 1 h</button></div></div>
+    <div style="text-align:center"><small>Stell die Uhr auf</small><div class="target">${label}</div>${snap===1?'<small>auf die Minute genau</small>':''}</div></div>
+    <div class="fb"></div><div class="acts"><button class="btn go">Prüfen</button></div></div>`;
+    const svg=el.querySelector('svg'),hh=svg.querySelector('.hh'),mh=svg.querySelector('.mh'),fb=el.querySelector('.fb');
+    const upd=()=>{hh.setAttribute('transform',`rotate(${(cur%720)/2} 100 100)`);mh.setAttribute('transform',`rotate(${(cur%60)*6} 100 100)`)};
+    let drag=false,tries=0,fin=false;
+    const mv=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;const m=(Math.round(a/6/snap)*snap)%60;let d=m-cur%60;if(d>30)d-=60;if(d<-30)d+=60;cur=((cur+d)%720+720)%720;upd()};
+    svg.addEventListener('pointerdown',e=>{if(fin)return;drag=true;svg.classList.add('drag');try{svg.setPointerCapture(e.pointerId)}catch(_){}mv(e)});
+    svg.addEventListener('pointermove',e=>{if(drag)mv(e)});
+    const up=()=>{drag=false;svg.classList.remove('drag')};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+    el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(fin)return;cur=((cur+ +b.dataset.d)%720+720)%720;upd()});
+    el.querySelector('.go').onclick=()=>{if(fin)return;
+      if(cur===T){fin=true;fb.innerHTML=msg('ok',pick(PRAISE)+` Die Uhr zeigt ${words(T)?words(T)+' – ':''}${tod(T)} bzw. ${tod(T+720)} Uhr.`);el.querySelector('.acts').remove();done({ok:true,first:tries===0});return}
+      tries++;beep(false);el.querySelector('.card').classList.remove('shake');void el.offsetWidth;el.querySelector('.card').classList.add('shake');
+      if(tries<2){const hOk=Math.floor(cur/60)===Math.floor(T/60);fb.innerHTML=msg('warn',(hOk?'Die Stunde stimmt, aber die Minuten noch nicht.':'Schau auf den kurzen Zeiger: Die Stunde stimmt noch nicht.')+(pm&&!useWords?` Tipp: ${tod(T+720)} Uhr ist nachmittags – minus 12 ergibt ${Math.floor(T/60)} auf der Uhr.`:'')+(useWords?' Tipp: „halb drei“ heißt 2:30 – die halbe Stunde vor drei!':''))}
+      else{fin=true;cur=T;upd();fb.innerHTML=msg('no',`So sieht ${label} aus: kurzer Zeiger bei der ${Math.floor(T/60)||12}${T%60?' (etwas weiter)':''}, langer Zeiger auf ${T%60} Minuten.`);el.querySelector('.acts').remove();done({ok:false,first:false})}};
+  }};
+}
+
+/* ---------- Einheiten ---------- */
+function twoUnit(n,f,u1,u2,hint){
+  const a=Math.floor(n/f),b=n%f;
+  return {q:`<p class="lead">Wandle um!</p><div class="eq"><b>${fN(n)} ${u2}</b> = ${I('a',String(a).length+1)} ${u1} ${I('b',String(f).length)} ${u2}</div>`,
+    check:v=>v.a*f+v.b===n?(v.b<f?true:`Fast! Aber ${f} ${u2} sind schon 1 ${u1} – der Rest muss kleiner als ${f} sein.`):false,
+    hint,sol:`${fN(n)} : ${f} = ${a} Rest ${b}<br>Probe: ${a} · ${f} + ${b} = ${fN(n)} ✓<br>→ <b>${a} ${u1} ${b} ${u2}</b>`};
+}
+function einheit(l,noOrder){
+  const ty=pick(l===1?['s2m','m2h','h2d','rev','rev','order']:l===2?['s2m','m2h','h2d','d2y','rev','rev','order']:['s2hms','h2d','d2y','m2h','rev','rev','order']);
+  if(ty==='order'&&!noOrder)return orderTask(l);
+  if(ty==='s2m')return twoUnit(l===1?R(61,900):R(600,3599),60,'min','s','1 min = 60 s. Teile durch 60 – der Rest sind die Sekunden.');
+  if(ty==='m2h')return twoUnit(l===1?R(61,400):R(200,2400),60,'h','min','1 h = 60 min. Teile durch 60 – der Rest sind die Minuten.');
+  if(ty==='h2d')return twoUnit(l===1?R(25,200):l===2?R(200,3000):R(3000,20000),24,'d','h','Achtung Falle: Ein Tag hat <b>24</b> Stunden – teile durch 24, nicht durch 60!');
+  if(ty==='d2y')return twoUnit(R(366,l===2?3000:12000),365,'Jahre','d','1 Jahr = 365 Tage. Teile durch 365.');
+  if(ty==='s2hms'){const n=R(3700,30000),M=Math.floor(n/60),s=n%60,h=Math.floor(M/60),m=M%60;
+    return {q:`<p class="lead">Wandle um!</p><div class="eq"><b>${fN(n)} s</b> = ${I('h',2)} h ${I('m',2)} min ${I('s',2)} s</div>`,
+    check:v=>v.h*3600+v.m*60+v.s===n?(v.m<60&&v.s<60?true:'Fast! Minuten und Sekunden müssen kleiner als 60 sein.'):false,
+    hint:'Zuerst durch 60 → Minuten und Rest-Sekunden. Dann die Minuten nochmal durch 60 → Stunden und Rest-Minuten.',
+    sol:`${fN(n)} : 60 = ${M} Rest ${s} → ${M} min ${s} s<br>${M} : 60 = ${h} Rest ${m} → ${h} h ${m} min<br>→ <b>${h} h ${m} min ${s} s</b>`}}
+  const r=pick(l===1?['ms','hm','h','m','w']:l===2?['ms','hm','hs','dh','m']:['hs','dh','hms','hm']);
+  let lhs,ans,u,sol;
+  if(r==='ms'){const m=R(2,15),s=R(1,59);lhs=`${m} min ${s} s`;ans=m*60+s;u='s';sol=`${m} · 60 s = ${m*60} s<br>${m*60} s + ${s} s = <b>${ans} s</b>`}
+  if(r==='hm'){const h=R(1,9),m=R(1,59);lhs=`${h} h ${m} min`;ans=h*60+m;u='min';sol=`${h} · 60 min = ${h*60} min<br>${h*60} min + ${m} min = <b>${ans} min</b>`}
+  if(r==='h'){const h=R(2,24);lhs=`${h} h`;ans=h*60;u='min';sol=`${h} · 60 min = <b>${ans} min</b>`}
+  if(r==='m'){const m=R(2,30);lhs=`${m} min`;ans=m*60;u='s';sol=`${m} · 60 s = <b>${ans} s</b>`}
+  if(r==='w'){const w=R(2,9);lhs=`${w} Wochen`;ans=w*7;u='d';sol=`${w} · 7 d = <b>${ans} d</b>`}
+  if(r==='dh'){const d=R(1,9),h=R(1,23);lhs=`${d} d ${h} h`;ans=d*24+h;u='h';sol=`${d} · 24 h = ${d*24} h<br>${d*24} h + ${h} h = <b>${ans} h</b>`}
+  if(r==='hs'){const h=R(1,5),m=R(1,59);lhs=`${h} h ${m} min`;ans=h*3600+m*60;u='s';sol=`${h} h = ${h} · 3600 s = ${fN(h*3600)} s<br>${m} min = ${m} · 60 s = ${m*60} s<br>zusammen: <b>${fN(ans)} s</b>`}
+  if(r==='hms'){const h=R(1,4),m=R(1,59),s=R(1,59);lhs=`${h} h ${m} min ${s} s`;ans=h*3600+m*60+s;u='s';sol=`${h} · 3600 s = ${fN(h*3600)} s<br>${m} · 60 s = ${m*60} s<br>${fN(h*3600)} + ${m*60} + ${s} = <b>${fN(ans)} s</b>`}
+  return {q:`<p class="lead">Wandle in die kleinere Einheit um!</p><div class="eq"><b>${lhs}</b> = ${I('x',String(ans).length+1)} ${u}</div>`,
+    check:v=>v.x===ans,hint:'Von groß nach klein wird <b>malgenommen</b>: 1 min = 60 s, 1 h = 60 min = 3600 s, 1 d = 24 h.',sol};
+}
+function orderTask(l){
+  const items=[],used=new Set();let guard=0;
+  while(items.length<4&&guard++<300){let v,o=[];
+    if(l===1){v=R(2,20)*60+(Math.random()<.5?0:R(1,59));o.push([`${v} s`,v]);if(v%60)o.push([`${Math.floor(v/60)} min ${v%60} s`,v]);else o.push([`${v/60} min`,v])}
+    else if(l===2){v=R(10,95)*60+(Math.random()<.6?0:R(1,59));if(v<=6000)o.push([`${fN(v)} s`,v]);if(v%60){o.push([`${Math.floor(v/60)} min ${v%60} s`,v])}else{o.push([`${v/60} min`,v]);if(v>=3600)o.push([`${Math.floor(v/3600)} h ${v%3600/60} min`,v])}}
+    else{v=(R(14,40)*60+(Math.random()<.5?0:R(1,59)))*60;if(v%3600===0){o.push([`${v/3600} h`,v]);if(v>=86400)o.push([`1 d ${v/3600-24} h`,v])}o.push([`${fN(v/60)} min`,v]);if(v<=150000)o.push([`${fN(v)} s`,v])}
+    if(used.has(v))continue;used.add(v);items.push(pick(o))}
+  const big=l===3?60:1,unit=l===3?'min':'s';
+  return {mount(el,done){
+    let order=[],tries=0,fin=false;const its=shuffle(items);const sorted=[...items].sort((a,b)=>a[1]-b[1]);
+    el.innerHTML=`<div class="card"><p class="lead">Tippe die Zeiten von der <b>kleinsten</b> zur <b>größten</b> an. Tipp: Bring alle auf die gleiche Einheit (${unit})!</p><div class="opts">${its.map((it,i)=>`<button class="opt" data-i="${i}" style="font-size:22px">${it[0]}</button>`).join('')}</div><div class="fb"></div><div class="acts"><button class="btn ghost small rs">Neu anfangen</button></div></div>`;
+    const fb=el.querySelector('.fb'),bs=[...el.querySelectorAll('.opt')];
+    const draw=()=>bs.forEach((b,i)=>{const p=order.indexOf(i);b.innerHTML=(p>=0?`<b style="color:var(--cor)">${p+1}.</b> `:'')+its[i][0];b.style.borderColor=p>=0?'var(--sun)':''});
+    bs.forEach((b,i)=>b.onclick=()=>{if(fin)return;const p=order.indexOf(i);if(p>=0){order=order.slice(0,p)}else order.push(i);draw();if(order.length===4)check()});
+    el.querySelector('.rs').onclick=()=>{if(!fin){order=[];draw()}};
+    const conv=sorted.map(it=>`${it[0]} = ${fN(it[1]/big)} ${unit}`).join('<br>');
+    function check(){const ok=order.every((i,k)=>its[i][1]===sorted[k][1]);
+      if(ok){fin=true;fb.innerHTML=msg('ok',pick(PRAISE)+'<br>'+conv);el.querySelector('.acts').remove();done({ok:true,first:tries===0});return}
+      tries++;beep(false);
+      if(tries<2){fb.innerHTML=msg('warn','Die Reihenfolge stimmt noch nicht. Rechne jede Zeit in '+unit+' um und vergleiche dann.');order=[];setTimeout(draw,400)}
+      else{fin=true;fb.innerHTML=msg('no','Richtige Reihenfolge:<br>'+conv);el.querySelector('.acts').remove();done({ok:false,first:false})}}
+  }};
+}
+
+/* ---------- Rechen-Labor ---------- */
+function addSol(arr,useD){
+  const P=arr.map(t=>({d:useD?Math.floor(t/1440):0,h:useD?Math.floor(t%1440/60):Math.floor(t/60),m:t%60}));
+  const ms=P.reduce((s,p)=>s+p.m,0),cm=Math.floor(ms/60),rm=ms%60;
+  const hs=P.reduce((s,p)=>s+p.h,0)+cm,ch=useD?Math.floor(hs/24):0,rh=useD?hs%24:hs;
+  const ds=P.reduce((s,p)=>s+p.d,0)+ch;
+  let o=`Minuten: ${P.map(p=>p.m).join(' + ')} = ${ms} min${cm?` = ${cm} h ${rm} min → <b>${cm} h Übertrag</b>`:''}<br>`;
+  o+=`Stunden: ${P.map(p=>p.h).join(' + ')}${cm?' + '+cm:''} = ${hs} h${ch?` = ${ch} d ${rh} h → <b>${ch} d Übertrag</b>`:''}<br>`;
+  if(useD)o+=`Tage: ${P.map(p=>p.d).join(' + ')}${ch?' + '+ch:''} = ${ds} d<br>`;
+  return o;
+}
+function labor(l){
+  const ty=pick(l===1?['add','sub','hmin','mul','div']:l===2?['add','sub','sub','hmin','mul','div','addd']:['sub','addd','add3','div2','hmin','sub']);
+  let q,ans,useD=false,sol,hint='Rechne Stunden und Minuten getrennt. Denk an den Übertrag: 60 min = 1 h.';
+  if(ty==='add'){const a=R(1,9)*60+R(10,59),b=R(1,6)*60+R(15,59);q=`${dur(a)} + ${dur(b)}`;ans=a+b;sol=addSol([a,b])}
+  if(ty==='sub'){let h1=R(4,23),m1=R(0,40),h2=R(1,h1-2),m2=R(m1+5,59);const a=h1*60+m1,b=h2*60+m2;q=`${h1} h ${m1} min − ${h2} h ${m2} min`;ans=a-b;
+    hint='Die Minuten reichen nicht? Tausch 1 h in 60 min um!';
+    sol=`${m1} min − ${m2} min geht nicht → 1 h in 60 min umtauschen:<br>${h1} h ${m1} min = ${h1-1} h ${m1+60} min<br>Minuten: ${m1+60} − ${m2} = ${m1+60-m2} min<br>Stunden: ${h1-1} − ${h2} = ${h1-1-h2} h<br>→ <b>${dur(ans)}</b>`}
+  if(ty==='hmin'){const h=R(3,8),m=R(65,150);q=`${h} h − ${m} min`;ans=h*60-m;hint='Wandle die Stunden in Minuten um: 1 h = 60 min.';sol=`${h} h = ${h*60} min<br>${h*60} min − ${m} min = ${ans} min = <b>${dur(ans)}</b>`}
+  if(ty==='mul'){const m=pick([15,20,25,35,40,45,50]),k=R(2,5);q=`${m} min · ${k}`;ans=m*k;hint='Erst malnehmen, dann in h und min umwandeln.';sol=`${m} min · ${k} = ${ans} min = <b>${dur(ans)}</b>`}
+  if(ty==='div'){const h=R(1,9),k=2;q=`${h} h : ${k}`;ans=h*60/k;hint='Rechne die Stunden in Minuten um und teile dann.';sol=`${h} h = ${h*60} min<br>${h*60} min : 2 = ${ans} min = <b>${dur(ans)}</b>`}
+  if(ty==='div2'){const k=pick([2,3,4]),res=R(30,200);const a=res*k;q=`${dur(a)} : ${k}`;ans=res;hint='Alles in Minuten umrechnen, dann teilen.';sol=`${dur(a)} = ${a} min<br>${a} min : ${k} = ${ans} min = <b>${dur(ans)}</b>`}
+  if(ty==='addd'){useD=true;const a=R(2,20)*1440+R(5,23)*60+R(20,59),b=R(1,6)*1440+R(10,23)*60+R(25,59);q=`${dhm(a)} + ${dhm(b)}`;ans=a+b;hint='Minuten, Stunden und Tage getrennt. 60 min = 1 h, 24 h = 1 d!';sol=addSol([a,b],true)}
+  if(ty==='add3'){useD=true;const a=R(3,9)*1440+R(6,18)*60,b=R(2,6)*1440+R(10,23)*60+R(30,59),c=R(5,23)*60+R(20,59);q=`${dhm(a)} + ${dhm(b)} + ${dhm(c)}`;ans=a+b+c;hint='Minuten, Stunden und Tage getrennt. 60 min = 1 h, 24 h = 1 d!';sol=addSol([a,b,c],true)}
+  const fields=useD?`${I('d',2)} d ${I('h',2)} h ${I('m',2)} min`:HM();
+  return {q:`<p class="lead">Berechne!</p><div class="eq"><b>${q}</b> =</div><div class="eq" style="margin-top:10px">${fields}</div>`,
+    check:v=>{const d=useD?v.d:0,t=d*1440+v.h*60+v.m;if(t!==ans)return false;if(v.m>=60||(useD&&v.h>=24))return 'Richtig gerechnet! Aber wandle noch um: 60 min = 1 h'+(useD?', 24 h = 1 d.':'.');return true},
+    hint,sol:sol+`→ <b>${useD?dhm(ans):dur(ans)}</b>`};
+}
+
+/* ---------- Zeitstrahl-Express ---------- */
+function zug(l,exam){
+  const mode=pick(l===1?['end','dur','end','start']:['end','dur','start','welt','dur','start']);
+  if(mode==='welt')return welt();
+  const step=l===1?5:1;
+  let S0=l===3&&Math.random()<.5?R(19*60,23*60+40):R(6*60,19*60);S0-=S0%step;
+  const D=l===1?R(4,48)*5:R(25,7*60);const E=S0+D;
+  const back=mode==='start';
+  const parts=[];let t=S0;if(t%60){const a=Math.min(60-t%60,D);parts.push([t,t+a]);t+=a}const hrs=Math.floor((E-t)/60);if(hrs){parts.push([t,t+hrs*60]);t+=hrs*60}if(E>t)parts.push([t,E]);
+  const mid=Math.floor(E/1440)>Math.floor(S0/1440)?'<br>(Um Mitternacht springt die Uhr auf 0:00 – dann zählst du weiter.)':'';
+  const sol={end:`${tod(S0)} Uhr + ${Math.floor(D/60)} h = ${tod(S0+Math.floor(D/60)*60)} Uhr<br>+ ${D%60} min = <b>${tod(E)} Uhr</b>`,
+    dur:`Ergänzen von ${tod(S0)} bis ${tod(E)} Uhr:<br>${parts.map(([a,b])=>`${tod(a)} → ${tod(b)}: ${dur(b-a)}`).join('<br>')}<br>zusammen: <b>${dur(D)}</b>`,
+    start:`Rückwärts rechnen: ${tod(E)} Uhr − ${Math.floor(D/60)} h = ${tod(E-Math.floor(D/60)*60)} Uhr<br>− ${D%60} min = <b>${tod(S0)} Uhr</b>`}[mode]+mid;
+  const hint={end:'Häng Wagen an, bis sie zusammen die Dauer ergeben – dann zeigt die Lok die Endzeit.',dur:'Fahr mit dem Zug vom Anfang bis zum Ende. Erst bis zur vollen Stunde, dann ganze Stunden, dann den Rest. Alle Wagen zusammen = Dauer.',start:'Fahr rückwärts: Starte bei der Endzeit und zieh die Dauer ab.'}[mode];
+  return {q:`<p class="lead">${mode==='end'?'Wann ist es zu Ende?':mode==='dur'?'Wie lange dauert es?':'Wann hat es angefangen?'}</p>
+  <div class="tbl"><div><small>Anfang</small><b>${mode==='start'?TI():tod(S0)+' Uhr'}</b></div><div><small>Dauer</small><b>${mode==='dur'?HM():dur(D)}</b></div><div><small>Ende</small><b>${mode==='end'?TI():tod(E)+' Uhr'}</b></div></div>
+  ${exam?'':`<div class="train"><div class="rail"><div class="loco"><small>${back?'fährt rückwärts':'Lok ist bei'}</small><span class="lt">${tod(back?E:S0)}</span> Uhr</div></div>
+  <div class="jb">${[60,10,5,1].map(x=>`<button class="btn small" data-j="${x}">${back?'−':'+'} ${x===60?'1 h':x+' min'}</button>`).join('')}<button class="btn small ghost" data-j="u">↶</button></div><p class="jsum">Wagen zusammen: <span class="js">0 min</span></p></div>`}`,
+  init(el){const rail=el.querySelector('.rail');if(!rail)return;const w=[];const lt=el.querySelector('.lt'),js=el.querySelector('.js');
+    const draw=()=>{const s=w.reduce((a,b)=>a+b,0);lt.textContent=tod((back?E-s:S0+s));js.textContent=dur(s);rail.querySelectorAll('.wag').forEach(x=>x.remove());w.forEach(x=>rail.insertAdjacentHTML(back?'afterbegin':'beforeend',`<span class="wag ${x===60?'h':''}">${x===60?'1 h':x+' min'}</span>`))};
+    el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(b.dataset.j==='u')w.pop();else if(w.length<30)w.push(+b.dataset.j);draw()})},
+  check:v=>{if(mode==='dur')return v.h*60+v.m===D?(v.m<60?true:'Fast! 60 min sind 1 h – wandle noch um.'):false;if(v.h>23||v.m>59)return false;return v.h*60+v.m===md(mode==='end'?E:S0)},
+  hint,sol};
+}
+function welt(){
+  const t=R(0,23)*60+R(0,59);
+  return {q:`<p class="lead">Zeitverschiebung</p><p style="margin:0 0 10px">Wenn es bei uns <b>18 Uhr</b> ist, ist es in New York erst <b>12 Uhr</b> und in Tokio schon <b>2 Uhr morgens</b>. Wie spät ist es dort, wenn es bei uns <b>${tod(t)} Uhr</b> ist?</p>
+  <div class="eq" style="display:grid;gap:10px;font-size:20px"><div>New York: <span style="white-space:nowrap">${I('ah',2)} : ${I('am',2)} Uhr</span></div><div>Tokio: <span style="white-space:nowrap">${I('bh',2)} : ${I('bm',2)} Uhr</span></div></div>`,
+  check:v=>v.ah<24&&v.bh<24&&v.am<60&&v.bm<60&&v.ah*60+v.am===md(t-360)&&v.bh*60+v.bm===md(t+480),
+  hint:'Von 18 Uhr bis 12 Uhr sind es 6 h zurück. Von 18 Uhr bis 2 Uhr nachts sind es 8 h vorwärts.',
+  sol:`New York ist 6 h hinter uns: ${tod(t)} − 6 h = <b>${tod(t-360)} Uhr</b><br>Tokio ist 8 h voraus: ${tod(t)} + 8 h = <b>${tod(t+480)} Uhr</b>`};
+}
+
+/* ---------- Teilungs-Tresor ---------- */
+function divSteps(D,d){const s=String(D);let i=0,p=0;while(i<s.length&&p<d){p=p*10+ +s[i];i++}
+  const st=[];let end=i-1;for(;;){const q=Math.floor(p/d),prod=q*d,rest=p-prod;st.push({p,q,prod,rest,end});if(end+1>=s.length)break;end++;p=rest*10+ +s[end]}return st}
+function tresor(l){
+  let d,q,r;
+  if(l===1){d=R(11,25);q=R(100,450);r=0}
+  else if(l===2){d=R(12,39);q=R(150,999);r=Math.random()<.35?0:R(1,d-1)}
+  else{d=R(15,48);q=Math.random()<.5?R(1,9)*100+R(1,9):R(1000,2500);r=Math.random()<.25?0:R(1,d-1)}
+  const D=q*d+r;
+  return {mount:(el,done)=>mountDiv(el,D,d,done)};
+}
+function mountDiv(el,D,d,done){
+  const s=String(D),L=s.length,steps=divSteps(D,d),Q=Math.floor(D/d),r=D%d;
+  let j=0,ph='q',tries=0,errs=0;
+  el.innerHTML=`<div class="card"><p class="lead">Knack den Tresor: <b>${fN(D)} : ${d}</b>${r||L>4?'':''}</p><div class="divw"><div class="dg"></div><div class="ladder" hidden>${Array.from({length:9},(_,i)=>`${i+1} · ${d} = ${(i+1)*d}`).join('<br>')}</div></div><div class="ask"></div><div class="fb"></div><div class="acts"><button class="btn ghost small lt">Einmaleins-Leiter für ${d}</button></div></div>`;
+  const dg=el.querySelector('.dg'),ask=el.querySelector('.ask'),fb=el.querySelector('.fb');
+  el.querySelector('.lt').onclick=()=>{const x=el.querySelector('.ladder');x.hidden=!x.hidden};
+  const row=(cells,tail='')=>{let h='';for(let c=0;c<cells.length;c++){const x=cells[c]||{t:''};h+=`<i class="${x.c||''}">${x.t}</i>`}return `<div class="gr">${h}${tail}</div>`};
+  const place=(str,last,cls,lineCls,minus)=>{const a=[];const first=last-str.length+1;for(let k=0;k<str.length;k++)a[first+k]={t:str[k],c:(typeof cls==='function'?cls(k):cls)+' '+(lineCls||'')};if(minus){a[first-1]={t:'−',c:lineCls||''}}return a};
+  function draw(){
+    const act=ph==='q'||ph==='prod'||ph==='rest';
+    const qd=steps.map((x,k)=>k<j||(k===j&&ph!=='q')?String(x.q):'');
+    const head=[{t:''}];for(let k=0;k<L;k++)head.push({t:s[k],c:j===0&&act&&k<=steps[0].end?'hl':''});
+    head.push({t:':'});String(d).split('').forEach(c=>head.push({t:c}));head.push({t:'='});qd.forEach(c=>head.push({t:c,c:'qd'}));
+    let h=row(head,ph==='done'&&r?`<span class="tail">+ ${r} : ${d}</span>`:'');
+    for(let k=0;k<=j&&k<steps.length;k++){const x=steps[k];
+      const showP=k<j||(k===j&&(ph==='rest'||ph==='final'||ph==='done'));
+      const showR=k<j||(k===j&&(ph==='final'||ph==='done'));
+      if(showP)h+=row(place(String(x.prod),x.end+1,'','ul',true));
+      if(showR){if(k<steps.length-1){const nx=String(steps[k+1].p);h+=row(place(nx,x.end+2,i=>(i===nx.length-1?'down ':'')+(k===j-1&&act?'hl':'')))}
+        else h+=row(place(String(x.rest),x.end+1,'rest'))}}
+    dg.innerHTML=h;
+  }
+  function askHtml(){const x=steps[j];
+    if(ph==='q')return `Wie oft passt <b>${d}</b> in <b>${x.p}</b>? ${I('x',2)}`;
+    if(ph==='prod')return `${x.q} · ${d} = ${I('x',4)}`;
+    if(ph==='rest')return `${x.p} − ${x.prod} = ${I('x',4)}`;
+    if(ph==='final')return `<span style="width:100%;font-size:17px">Schreib das Ergebnis in der neuen Schreibweise:</span>${fN(D)} : ${d} = ${I('q',4)} + ${I('r',2)} : ${d}`;
+    return ''}
+  function showAsk(){draw();ask.innerHTML=askHtml()+(ph==='done'?'':'<button class="btn go">Prüfen</button>');const go=ask.querySelector('.go');if(go)go.onclick=submit;const ins=[...ask.querySelectorAll('input')];ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')submit()}));if(ins[0])ins[0].focus({preventScroll:true})}
+  function submit(){const v={};ask.querySelectorAll('input').forEach(i=>v[i.dataset.k]=i.value.trim()===''?NaN:+i.value);const x=steps[j];
+    let ok,hint,right;
+    if(ph==='q'){ok=v.x===x.q;right=x.q;hint=isNaN(v.x)?'Gib eine Zahl ein.':v.x*d>x.p?`Zu viel! ${v.x} · ${d} = ${v.x*d} – das ist größer als ${x.p}.`:`Zu wenig! Es passt noch öfter: ${v.x+1} · ${d} = ${(v.x+1)*d} ist immer noch nicht größer als ${x.p}.`}
+    if(ph==='prod'){ok=v.x===x.prod;right=x.prod;const t=Math.floor(d/10)*10,o=d%10;hint=`Rechne ${x.q} · ${t} = ${x.q*t} und ${x.q} · ${o} = ${x.q*o}. Dann zusammenzählen.`}
+    if(ph==='rest'){ok=v.x===x.rest;right=x.rest;hint=`Rechne ${x.p} − ${x.prod} nochmal genau.`}
+    if(ph==='final'){ok=v.q===Q&&v.r===r;right=`${Q} + ${r} : ${d}`;hint=`Oben steht das Ergebnis ${Q}, unten der Rest ${r}.`}
+    if(ok){tries=0;fb.innerHTML='';advance();return}
+    tries++;beep(false);
+    if(tries<2){fb.innerHTML=msg('warn',hint)}else{errs++;tries=0;fb.innerHTML=msg('no',`Richtig ist: <b>${right}</b>. Weiter geht's!`);advance(true)}}
+  function advance(keep){const x=steps[j];
+    if(ph==='q'){if(x.q===0){afterRest(`${x.p} ist kleiner als ${d} → 0 mal. Schreib 0 ins Ergebnis.`,keep);return}ph='prod'}
+    else if(ph==='prod')ph='rest';
+    else if(ph==='rest'){afterRest('',keep);return}
+    else if(ph==='final'){finish();return}
+    showAsk()}
+  function afterRest(note,keep){
+    if(j<steps.length-1){const nd=s[steps[j].end+1];j++;ph='q';const t=(note?note+' ':'')+`Hol die nächste Ziffer <b>${nd}</b> herunter ↓`;fb.innerHTML=(keep?fb.innerHTML:'')+msg('info',t);showAsk()}
+    else{if(r>0){ph='final';if(note)fb.innerHTML=msg('info',note);showAsk()}else{ph='done';finish()}}}
+  function finish(){ph='done';draw();ask.innerHTML='';el.querySelector('.acts').remove();
+    fb.innerHTML=msg(errs?'warn':'ok',`${errs?'Geschafft!':'Tresor geknackt! '+pick(PRAISE)} ${fN(D)} : ${d} = <b>${Q}${r?` + ${r} : ${d}`:''}</b><br>Probe: ${Q} · ${d}${r?` + ${r}`:''} = ${fN(D)} ✓`);
+    done({ok:errs<=1,first:errs===0})}
+  showAsk();
+}
+function quickDiv(){const d=R(12,36),q=R(25,240),r=R(0,d-1),D=q*d+r;
+  return {q:`<p class="lead">Teile schriftlich (gern auf einem Zettel)!</p><div class="eq"><b>${fN(D)} : ${d}</b> = ${I('q',3)} + ${I('r',2)} : ${d}</div>`,
+  check:v=>v.q===q&&v.r===r,hint:'Wenn es glatt aufgeht, ist der Rest 0.',sol:`${fN(D)} : ${d} = <b>${q} + ${r} : ${d}</b><br>Probe: ${q} · ${d} + ${r} = ${fN(D)}`}}
+
+/* ---------- Zeit-Sortierer ---------- */
+const POOL=[['13:15 Uhr','p'],['um 7:15 Uhr','p'],['Viertel nach acht','p'],['Mitternacht','p'],['Die Schule beginnt um 8:00 Uhr.','p'],['Der Zug fährt um 8:20 Uhr ab.','p'],['Um 17 Uhr habe ich Tennis.','p'],['halb drei','p'],['Jetzt ist es 15:45 Uhr.','p'],['Lena kommt um 18:30 Uhr heim.','p'],['fünf vor zwölf','p'],['Das Training beginnt um 16:15 Uhr.','p'],['Ankunft: 12:13 Uhr','p'],['Der Wecker klingelt um 6:30 Uhr.','p'],['Silvester um 0:00 Uhr','p'],['Zugabfahrt 9:05 Uhr','p'],
+['25 Minuten','s'],['eine Dreiviertelstunde','s'],['Die Pause dauert 20 Minuten.','s'],['2 h 15 min','s'],['Der Film dauert 90 Minuten.','s'],['1500 Sekunden','s'],['von 8:00 bis 8:45 Uhr','s'],['Lena braucht 50 Minuten für die Hausaufgaben.','s'],['Nach 45 Minuten ruft die Mutter.','s'],['3 Stunden und 50 Minuten Rast','s'],['eine halbe Stunde','s'],['Fahrzeit: 4 h 10 min','s'],['Sie musste 1 h 24 min warten.','s'],['eine Woche','s'],['Lena muss in 30 Minuten los.','s'],['14 Minuten pro Kilometer','s'],['Das Spiel dauert 90 Minuten.','s']];
+const sortExp=it=>it[1]==='p'?`„${it[0]}“ sagt, <b>wann</b> etwas passiert → Zeitpunkt.`:`„${it[0]}“ sagt, <b>wie lange</b> etwas dauert → Zeitspanne.`;
+function sortRound(){return {mount(el,done){
+  const cards=shuffle(POOL).slice(0,10);let i=0,right=0,score=0,combo=0,busy=false;
+  el.innerHTML=`<div class="card arena"><div class="hud"><span>Karte <span class="ci">1</span>/10</span><span class="combo"></span><span>Punkte <span class="sc">0</span></span></div><div class="scard"></div><div class="bins"><button class="bin p">Zeitpunkt<small>Wann?</small></button><button class="bin s">Zeitspanne<small>Wie lange?</small></button></div><div class="fb"></div></div>`;
+  const card=el.querySelector('.scard'),fb=el.querySelector('.fb');
+  const show=()=>{card.style.transform='';card.textContent=cards[i][0];el.querySelector('.ci').textContent=i+1};
+  const choose=side=>{if(busy||i>=cards.length)return;busy=true;const it=cards[i],ok=it[1]===side;
+    card.style.transform=`translateX(${side==='p'?-40:40}px) rotate(${side==='p'?-6:6}deg)`;
+    if(ok){right++;combo++;score+=10+(combo>2?5*(combo-2):0);fb.innerHTML=msg('ok',pick(PRAISE)+(combo>2?` ${combo}er-Serie!`:''));beep(true)}
+    else{combo=0;fb.innerHTML=msg('no',sortExp(it));beep(false)}
+    el.querySelector('.sc').textContent=score;el.querySelector('.combo').textContent=combo>1?`Serie ×${combo}`:'';
+    setTimeout(()=>{busy=false;i++;if(i<cards.length){if(ok)fb.innerHTML='';show()}else end()},ok?450:1900)};
+  el.querySelector('.bin.p').onclick=()=>choose('p');el.querySelector('.bin.s').onclick=()=>choose('s');
+  let x0=null;card.addEventListener('pointerdown',e=>{x0=e.clientX;try{card.setPointerCapture(e.pointerId)}catch(_){}});
+  card.addEventListener('pointermove',e=>{if(x0!==null&&!busy)card.style.transform=`translateX(${(e.clientX-x0)*0.6}px) rotate(${(e.clientX-x0)/25}deg)`});
+  card.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>60)choose(dx<0?'p':'s');else card.style.transform=''});
+  function end(){const best=score>S.best.sort;if(best)S.best.sort=score;
+    card.innerHTML=`${right} von 10 richtig<br>${score} Punkte${best?' – neuer Rekord!':''}`;el.querySelector('.bins').remove();
+    fb.innerHTML=msg(right>=8?'ok':'warn',right>=8?'Klasse sortiert! Merke: Rechnen kann man nur mit Zeitspannen.':'Übe noch ein bisschen: Frag dich immer „Wann?“ oder „Wie lange?“.');
+    done({ok:right>=8,first:right===10,units:right>=8?3:0})}
+  show();
+}}}
+function sortMC(){const it=pick(POOL);return {q:`<p class="lead">Zeitpunkt oder Zeitspanne?</p><div class="eq">„${it[0]}“</div>`,opts:['Zeitpunkt (Wann?)','Zeitspanne (Wie lange?)'],ans:it[1]==='p'?0:1,sol:sortExp(it)}}
+
+/* ---------- Maß-Werkstatt & Größen-Markt ---------- */
+const LEN={mm:1,cm:10,dm:100,m:1000,km:1e6},MAS={mg:1,g:1000,kg:1e6,t:1e9};
+const HINT_L='Länge: 1 km = 1000 m · 1 m = 10 dm · 1 dm = 10 cm · 1 cm = 10 mm.',HINT_M='Gewicht: 1 t = 1000 kg · 1 kg = 1000 g · 1 g = 1000 mg.';
+const KOMMA=' In die <b>kleinere</b> Einheit → malnehmen (Komma nach rechts). In die <b>größere</b> → teilen (Komma nach links).';
+function massConv(l){
+  for(let g=0;g<400;g++){
+    const len=Math.random()<.5,U=len?LEN:MAS,nm=Object.keys(U);
+    const ty=pick(l===1?['down','up','up','dec','mixed']:['down','up','dec','dec','mixed','mixed']);
+    let T,base,disp,parts='';
+    if(ty==='mixed'){const [A,B]=pick(len?[['km','m'],['m','cm'],['dm','cm'],['m','dm'],['m','mm']]:[['t','kg'],['kg','g'],['g','mg']]);const ra=U[A]/U[B];
+      const a=R(1,99),b=l===3&&Math.random()<.35?R(ra+1,ra*2-1):R(1,ra-1);base=a*U[A]+b*U[B];disp=`${a} ${A} ${fN(b)} ${B}`;T=pick([A,B]);
+      parts=`${a} ${A} = ${fr(a*U[A],U[T])} ${T}<br>${fN(b)} ${B} = ${fr(b*U[B],U[T])} ${T}<br>zusammen: `}
+    else{const i=R(0,nm.length-2),j=i+R(1,Math.min(2,nm.length-1-i)),big=nm[j],sm=nm[i];let F,n;
+      if(ty==='down'){F=big;T=sm;n=R(1,999);base=n*U[F];disp=`${fN(n)} ${F}`}
+      if(ty==='up'){F=sm;T=big;n=R(2,99999);base=n*U[F];disp=`${fN(n)} ${F}`}
+      if(ty==='dec'){F=big;T=sm;const dc=R(1,3);n=R(1,l===1?99:9999);if(n%10===0)continue;base=n*U[F]/10**dc;if(!Number.isInteger(base))continue;disp=`${fr(n,10**dc)} ${F}`}
+      parts=U[F]>U[T]?`1 ${F} = ${fN(U[F]/U[T])} ${T} → mal ${fN(U[F]/U[T])}<br>`:`1 ${T} = ${fN(U[T]/U[F])} ${F} → geteilt durch ${fN(U[T]/U[F])}<br>`}
+    const ans=fr(base,U[T]);if((ans.split(',')[1]||'').length>3||base/U[T]>1e7)continue;
+    return {q:`<p class="lead">Wandle um! Kommazahlen mit Komma eintippen.</p><div class="eq"><b>${disp}</b> = ${ID('x',6)} ${T}</div>`,
+      check:v=>Math.abs(v.x*U[T]-base)<=U[T]*1e-7+1e-9,
+      hint:(len?HINT_L:HINT_M)+KOMMA,sol:`${parts}${disp} = <b>${ans} ${T}</b>`};
+  }
+}
+const UNITQ=[['Gewicht eines Schäferhundes','kg'],['Mehl für einen Kuchen','g'],['Strecke beim Wandertag','km'],['Länge einer Ameise','mm'],['Länge eines Zimmers','m'],['Gewicht eines Lastwagens','t'],['Wirkstoff in einer Tablette','mg'],['Entfernung von Frankfurt nach Berlin','km'],['Gewicht eines Apfels','g'],['Länge eines Bleistifts','cm'],['Gewicht eines Elefanten','t'],['Dicke einer Münze','mm'],['Länge eines Fußballfeldes','m'],['Gewicht eines Schulranzens','kg'],['Länge eines Regenwurms','cm'],['Gewicht einer Tafel Schokolade','g']];
+function unitMC(){const [t,u]=pick(UNITQ),set=LEN[u]?['mm','cm','m','km']:['mg','g','kg','t'];
+  return {q:`<p class="lead">Welche Einheit passt am besten?</p><div class="eq">${t}</div>`,opts:set,ans:set.indexOf(u),sol:`Für „${t}“ nimmt man am besten <b>${u}</b>.`}}
+function chainTask(l){
+  let items,unit;
+  for(let g=0;g<100;g++){const dim=pick(['zeit','len','mas']);let c;
+    if(dim==='len'){unit='mm';const b=R(2,8)*1000;c=[b+150,b+500,b+200,b+250,b+50,b+20,b+5,b+550].map(v=>{const o=[`${fr(v,1000)} m`];if(v%10===0){o.push(`${v/10} cm`);if(v%1000)o.push(`${Math.floor(v/1000)} m ${v%1000/10} cm`)}if(v%100===0)o.push(`${v/100} dm`);if(l>1)o.push(`${fN(v)} mm`);return [pick(o),v]})}
+    if(dim==='mas'){unit='g';const d=R(2,9);c=[d*10,d*100,d*1000+d,d*11000,d*1000+d*100,d*100+d,d*1000].map(v=>{const o=[`${fN(v)} g`,`${fr(v,1000)} kg`];if(v>=1000&&v%1000)o.push(`${Math.floor(v/1000)} kg ${v%1000} g`);return [pick(o),v]})}
+    if(dim==='zeit'){unit='min';const a=R(3,5),b=R(10,59),x=R(150,560),y=R(150,560);c=[[`${a*100+b} min`,a*100+b],[`${a} h ${b} min`,a*60+b],[`${x} min`,x],[`${Math.floor(y/60)} h ${y%60} min`,y]]}
+    items=shuffle(c).slice(0,4);if(new Set(items.map(x=>x[1])).size===4)break}
+  return {mount(el,done){
+    let order=[],tries=0,fin=false;const sorted=[...items].sort((a,b)=>b[1]-a[1]);
+    el.innerHTML=`<div class="card"><p class="lead">Ordne der Größe nach – beginne mit dem <b>größten</b> Wert! Tippe die Werte nacheinander an.</p><div class="opts">${items.map((it,i)=>`<button class="opt" data-i="${i}" style="font-size:22px">${it[0]}</button>`).join('')}</div><div class="eq" style="margin-top:14px;min-height:36px;font-size:20px"></div><div class="fb"></div><div class="acts"><button class="btn ghost small rs">Neu anfangen</button></div></div>`;
+    const fb=el.querySelector('.fb'),bs=[...el.querySelectorAll('.opt')],ch=el.querySelectorAll('.eq')[0];
+    const draw=()=>{bs.forEach((b,i)=>{const p=order.indexOf(i);b.innerHTML=(p>=0?`<b style="color:var(--cor)">${p+1}.</b> `:'')+items[i][0];b.style.borderColor=p>=0?'var(--sun)':''});ch.textContent=order.map(i=>items[i][0]).join('  >  ')};
+    bs.forEach((b,i)=>b.onclick=()=>{if(fin)return;const p=order.indexOf(i);if(p>=0)order=order.slice(0,p);else order.push(i);draw();if(order.length===4)check()});
+    el.querySelector('.rs').onclick=()=>{if(!fin){order=[];draw()}};
+    const conv='In '+unit+': '+sorted.map(it=>fN(it[1])).join(' > ')+'<br><b>'+sorted.map(it=>it[0]).join(' > ')+'</b>';
+    function check(){const ok=order.every((i,k)=>items[i][1]===sorted[k][1]);
+      if(ok){fin=true;fb.innerHTML=msg('ok',pick(PRAISE)+'<br>'+conv);el.querySelector('.acts').remove();done({ok:true,first:tries===0});return}
+      tries++;beep(false);
+      if(tries<2){fb.innerHTML=msg('warn',`Noch nicht richtig. Rechne alles in ${unit} um. Achtung: Eine Ordnungskette mit > geht immer nur <b>abwärts</b>!`);order=[];setTimeout(draw,500)}
+      else{fin=true;fb.innerHTML=msg('no','Richtig ist:<br>'+conv);el.querySelector('.acts').remove();done({ok:false,first:false})}}
+  }};
+}
+const MAYR=[['Christian hat die Kleidergröße 176.',1,'Kleidergrößen müssen genau passen.'],['Das Walross wiegt 1003 kg.',0,'Ein Gewicht ist ein Messwert – „etwa 1000 kg“ reicht.'],['Meine Telefonnummer lautet 63980.',1,'Mit einer gerundeten Nummer erreichst du niemanden.'],['Unsere Hausnummer ist 37.',1,'Sonst findet der Postbote das Haus nicht.'],['Die Stadt hat 102 487 Einwohner.',0,'Bei großen Anzahlen reicht oft „etwa 100 000“.'],['Zum Mond sind es 384 400 km.',0,'Eine Entfernung ist ein Messwert.'],['Die Postleitzahl ist 65812.',1,'Postleitzahlen sind Codes – die müssen genau stimmen.'],['Im Stadion waren 51 236 Zuschauer.',0,'„Etwa 51 000 Zuschauer“ reicht völlig.'],['Lena hat Schuhgröße 37.',1,'Schuhe müssen passen.'],['Der Code meines Fahrradschlosses ist 4821.',1,'Sonst geht das Schloss nicht auf.'],['Der Blauwal ist 23,4 m lang.',0,'Eine Länge ist ein Messwert.'],['Bis nach Berlin sind es 547 km.',0,'Eine Entfernung darf man runden.']];
+function mayRoundMC(){const [t,a,e]=pick(MAYR);return {q:`<p class="lead">Darf man hier runden?</p><div class="eq">${t}</div>`,opts:['Ja, runden ist okay','Nein, nicht runden'],ans:a,sol:`${a?'Nein':'Ja'}: ${e}`}}
+function roundTask(l){
+  const len=Math.random()<.5;let base,disp,u,unit;
+  if(len){u='m';unit=1000;const f=pick(l===1?['dm','cm','mcm']:['dm','cm','mcm','mm']);
+    if(f==='dm'){base=R(15,999)*100;disp=`${base/100} dm`}if(f==='cm'){base=R(101,2999)*10;disp=`${base/10} cm`}if(f==='mcm'){const a=R(1,30),b=R(1,99);base=a*1000+b*10;disp=`${a} m ${b} cm`}if(f==='mm'){base=R(1000,99999);disp=`${fN(base)} mm`}}
+  else{u='kg';unit=1e6;const f=pick(l===1?['g','kgd','mg']:['g','kgd','mg','tkg']);
+    if(f==='g'){base=R(501,99999)*1000;disp=`${fN(base/1000)} g`}if(f==='kgd'){const n=R(101,9999);base=n*1e4;disp=`${fr(n,100)} kg`}if(f==='mg'){base=R(5,99)*1e5;disp=`${fN(base)} mg`}if(f==='tkg'){const t=R(1,20),k=R(1,999),g=R(1,999);base=t*1e9+k*1e6+g*1000;disp=`${t} t ${k} kg ${g} g`}}
+  const ans=Math.round(base/unit),d=Math.floor((base%unit)*10/unit);
+  return {q:`<p class="lead">Runde auf volle ${u}!</p><div class="eq"><b>${disp}</b> ≈ ${I('x',4)} ${u}</div>`,check:v=>v.x===ans,
+    hint:`Wandle zuerst in ${u} um. Ist die erste Ziffer nach dem Komma 0–4 → abrunden, 5–9 → aufrunden.`,
+    sol:`${disp} = ${fr(base,unit)} ${u}<br>Erste Ziffer nach dem Komma: ${d} → ${d>=5?'aufrunden':'abrunden'}<br>→ <b>${fN(ans)} ${u}</b>`}}
+function grCalc(l){
+  const ty=pick(['addL','addL2','subM','mul','div','ratio','tms']);let q,av,u,sol,two=false,hint='Bring zuerst beide Größen auf die <b>gleiche Einheit</b>!';
+  if(ty==='addL'){const a=R(11,49),b=R(1,99)*10,base=a*100+b;q=`${fr(a,10)} km + ${b} m`;u='km';av=base/1000;sol=`${b} m = ${fr(b,1000)} km<br>${fr(a,10)} km + ${fr(b,1000)} km = <b>${fr(base,1000)} km</b>`}
+  if(ty==='addL2'){const x=R(100,900)*10,y=R(11,99);q=`${fN(x)} m + ${fr(y,100)} km`;u='m';av=x+y*10;sol=`${fr(y,100)} km = ${y*10} m<br>${fN(x)} m + ${y*10} m = <b>${fN(av)} m</b>`}
+  if(ty==='subM'){const a=R(2000,9999),b=R(2,Math.floor(a/100)-1)*100;q=`${fr(a,1000)} kg − ${fN(b)} g`;u='kg';av=(a-b)/1000;sol=`${fN(b)} g = ${fr(b,1000)} kg<br>${fr(a,1000)} kg − ${fr(b,1000)} kg = <b>${fr(a-b,1000)} kg</b>`}
+  if(ty==='mul'){const k=R(2,9),d=R(11,49);q=`${k} · ${fr(d,10)} m`;u='m';av=k*d/10;hint='Rechne in dm: dann gibt es kein Komma. Am Ende wieder in m.';sol=`${fr(d,10)} m = ${d} dm<br>${k} · ${d} dm = ${k*d} dm = <b>${fr(k*d,10)} m</b>`}
+  if(ty==='div'){const k=R(2,9),m=R(11,99)*10,t=k*m;q=`${fr(t,1000)} km : ${k}`;u='m';av=m;hint='Rechne erst in m um, dann teilen.';sol=`${fr(t,1000)} km = ${fN(t)} m<br>${fN(t)} m : ${k} = <b>${fN(m)} m</b>`}
+  if(ty==='ratio'){const Y=R(2,15),c=R(4,30),X=Y*1000*c;q=`${fN(X)} kg : ${Y} t`;u='';av=c;hint=`Wie oft passen ${Y} t in ${fN(X)} kg? Gleiche Einheit: ${Y} t = ${fN(Y*1000)} kg.`;sol=`${Y} t = ${fN(Y*1000)} kg<br>${fN(X)} kg : ${fN(Y*1000)} kg = <b>${c}</b> (ohne Einheit – es ist eine Anzahl!)`}
+  if(ty==='tms'){const m=R(2,5),s=R(0,55),x=R(61,Math.min(170,m*60+s-10)),t=m*60+s-x;two=true;q=`${m} min ${s} s − ${x} s`;av=t;hint='Rechne alles in Sekunden um: 1 min = 60 s.';sol=`${m} min ${s} s = ${m*60+s} s<br>${m*60+s} s − ${x} s = ${t} s = <b>${Math.floor(t/60)} min ${t%60} s</b>`}
+  return {q:`<p class="lead">Berechne!</p><div class="eq"><b>${q}</b> =</div><div class="eq" style="margin-top:10px">${two?`${I('m',2)} min ${I('s',2)} s`:`${ID('x',6)} ${u}`}</div>`,
+    check:v=>two?(v.m*60+v.s===av?(v.s<60?true:'Fast! 60 s sind 1 min – wandle noch um.'):false):Math.abs(v.x-av)<1e-6,hint,sol};
+}
+function scaleTask(){
+  const t=pick(['plan','karte','rev','gross']);let q,av,u,sol;
+  if(t==='plan'){const n=pick([50,100,200]),c=R(2,15);q=`Ein Bauplan hat den Maßstab <b>1 : ${n}</b>. Das Zimmer ist auf dem Plan <b>${c} cm</b> lang. Wie lang ist es in Wirklichkeit?`;u='m';av=c*n/100;sol=`1 cm auf dem Plan = ${n} cm in echt<br>${c} · ${n} cm = ${fN(c*n)} cm = <b>${fr(c*n,100)} m</b>`}
+  if(t==='karte'){const n=pick([10000,25000,50000,100000]),c=R(2,12);q=`Eine Wanderkarte hat den Maßstab <b>1 : ${fN(n)}</b>. Der Weg ist auf der Karte <b>${c} cm</b> lang. Wie lang ist er in Wirklichkeit?`;u='km';av=c*n/100000;sol=`${c} · ${fN(n)} cm = ${fN(c*n)} cm = ${fN(c*n/100)} m = <b>${fr(c*n,100000)} km</b>`}
+  if(t==='rev'){const n=pick([100,1000,10000]),c=R(2,15),m=c*n/100;q=`Maßstab <b>1 : ${fN(n)}</b>. In Wirklichkeit ist etwas <b>${fN(m)} m</b> lang. Wie lang ist es auf dem Plan?`;u='cm';av=c;sol=`${fN(m)} m = ${fN(m*100)} cm<br>${fN(m*100)} cm : ${fN(n)} = <b>${c} cm</b>`}
+  if(t==='gross'){const k=pick([2,5,10]),r=R(2,9),p=r*k;q=`Im Biobuch ist ein Käfer im Maßstab <b>${k} : 1</b> vergrößert. Im Bild ist er <b>${fr(p,10)} cm</b> lang. Wie lang ist er in Wirklichkeit?`;u='mm';av=r;sol=`${k} : 1 heißt: Im Bild ist alles ${k}-mal so groß.<br>${fr(p,10)} cm = ${p} mm<br>${p} mm : ${k} = <b>${r} mm</b>`}
+  return {q:`<p class="lead">Maßstab</p><p style="margin:0 0 10px;font-size:19px">${q}</p><div class="eq">${ID('x',5)} ${u}</div>`,check:v=>Math.abs(v.x-av)<1e-6,
+    hint:'1 : 100 heißt: 1 cm auf dem Plan sind 100 cm in Wirklichkeit. 10 : 1 heißt: Im Bild ist es 10-mal größer als in echt.',sol}}
+
+/* ---------- Detektivbüro ---------- */
+const N=(t,n=1)=>({t,n});
+const CASES={
+fahrt(){const s=R(72,108)*5,e=R(192,240)*5,ra=R(12,50)*5;const tot=e-s,f=tot-ra;
+ return {text:['Familie Sauer fährt morgens um ',N(tod(s)+' Uhr'),' mit ihren ',N('2 Kindern',0),' in den Urlaub und kommt abends um ',N(tod(e)+' Uhr'),' am Ferienziel an. Unterwegs macht sie insgesamt ',N(dur(ra)+' Rast'),'. Wie lange war die reine Fahrzeit?'],
+ ges:['die reine Fahrzeit – eine Zeitspanne','die Ankunftszeit – ein Zeitpunkt','wie viele Pausen sie gemacht haben'],
+ steps:[{l:`Wie lange waren sie insgesamt unterwegs? (${tod(s)} Uhr bis ${tod(e)} Uhr)`,ty:'hm',a:tot,h:'Ergänze von der Abfahrt bis zur Ankunft: erst bis zur vollen Stunde, dann ganze Stunden, dann die Minuten.'},{l:`Reine Fahrzeit: ${dur(tot)} − ${dur(ra)}`,ty:'hm',a:f,h:'Zieh die Rast ab. Reichen die Minuten nicht, tausch 1 h in 60 min um.'}],
+ ant:[`Die reine Fahrzeit betrug ${dur(f)}.`,`Die reine Fahrzeit betrug ${dur(tot)}.`,`Familie Sauer kam um ${tod(e)} Uhr an.`]}},
+bahn(){const k=pick([[1,'1 km'],[1.5,'1 km 500 m'],[2,'2 km'],[2.5,'2 km 500 m'],[3,'3 km'],[3.5,'3 km 500 m']]),per=pick([12,14,16,18]),w=k[0]*per,dep=R(90,106)*5,ea=pick([10,15]),arr=dep-ea,lv=arr-w;
+ return {text:['Herr Süßmann geht zum ',N(k[1]+' entfernten Bahnhof'),'. Sein Zug fährt um ',N(tod(dep)+' Uhr'),' ab. Für einen Kilometer braucht er ',N(per+' Minuten'),'. Er will ',N(ea===15?'eine Viertelstunde':'10 Minuten'),' vor Abfahrt am Bahnhof sein. Sein Hund ist ',N('4 Jahre',0),' alt und kommt mit. Wann muss er von zu Hause losgehen?'],
+ ges:['die Uhrzeit, wann er losgehen muss – ein Zeitpunkt','wie lange er läuft – eine Zeitspanne','wie weit der Bahnhof weg ist'],
+ steps:[{l:`Gehzeit für ${k[1]} (${per} min pro km)`,ty:'num',u:'min',a:w,h:k[0]%1?`500 m sind ein halber Kilometer – dafür braucht er die Hälfte von ${per} min, also ${per/2} min.`:`Rechne ${k[0]} · ${per} min.`},{l:`Ankunft am Bahnhof: ${tod(dep)} Uhr − ${ea} min`,ty:'time',a:arr,h:'Er will früher da sein – also abziehen.'},{l:`Losgehen: ${tod(arr)} Uhr − ${w} min`,ty:'time',a:lv,h:'Rechne rückwärts. Über die volle Stunde zurück? Dann in zwei Schritten.'}],
+ ant:[`Herr Süßmann muss um ${tod(lv)} Uhr losgehen.`,`Herr Süßmann muss um ${tod(dep-w)} Uhr losgehen.`,`Herr Süßmann braucht ${w} Minuten bis zum Bahnhof.`]}},
+rad(){const a=R(24,44)*5,b=R(12,24)*5,c=R(3,10)*5,bk=a-c,tot=a+b+bk,E=R(60,72)*15,st=E-tot;
+ return {text:['Marc und sein Vater machen eine Radtour. Für die Fahrt zum Grillplatz brauchen sie ',N(dur(a)),'. Am Grillplatz bleiben sie ',N(dur(b)),'. Marc ist ',N('11 Jahre',0),' alt. Auf dem Rückweg nehmen sie eine Abkürzung und brauchen ',N(c+' min weniger'),' als für die Hinfahrt. Um ',N(tod(E)+' Uhr'),' kommen sie zu Hause an. Wann sind sie morgens losgefahren?'],
+ ges:['die Uhrzeit, wann sie losgefahren sind – ein Zeitpunkt','wie lange der Rückweg gedauert hat','wie lange sie am Grillplatz waren'],
+ steps:[{l:`Rückweg: ${dur(a)} − ${c} min`,ty:'hm',a:bk,h:'Der Rückweg ist kürzer als die Hinfahrt – zieh die Abkürzung ab.'},{l:`Ganze Tour: ${dur(a)} + ${dur(b)} + ${dur(bk)}`,ty:'hm',a:tot,h:'Erst alle Stunden, dann alle Minuten zusammenzählen. 60 min = 1 h!'},{l:`Start: ${tod(E)} Uhr − ${dur(tot)}`,ty:'time',a:st,h:'Rechne rückwärts: erst die Stunden abziehen, dann die Minuten.'}],
+ ant:[`Sie sind um ${tod(st)} Uhr losgefahren.`,`Sie sind um ${tod(E-2*a-b)} Uhr losgefahren.`,`Die Radtour dauerte ${dur(tot)}.`]}},
+arzt(){const t1=R(96,132)*5+R(0,4),w=R(25,150),t2=t1+w;
+ return {text:['Frau Leidig betritt um ',N(tod(t1)+' Uhr'),' die Arztpraxis. Im Wartezimmer liegen ',N('12 Zeitschriften',0),'. Erst um ',N(tod(t2)+' Uhr'),' kommt sie ins Sprechzimmer. Wie lange musste sie warten?'],
+ ges:['die Wartezeit – eine Zeitspanne','die Uhrzeit, wann sie drankommt','wie viele Zeitschriften sie liest'],
+ steps:[{l:`Uhrzeiten als Zeitspannen schreiben: ${Math.floor(t2/60)} h ${t2%60} min − ${Math.floor(t1/60)} h ${t1%60} min`,ty:'hm',a:w,h:'Reichen die Minuten nicht, tausch 1 h in 60 min um.'}],
+ ant:[`Frau Leidig musste ${dur(w)} warten.`,`Frau Leidig kam um ${tod(t2)} Uhr dran.`,`Frau Leidig musste ${dur(w+40)} warten.`]}},
+zoo(){const a=R(20,34)*5,b=R(2,6)*5,now=R(180,216)*5,st=now-a-b;
+ return {text:['Wir gehen in den Zoo. Dort laufen wir ',N(dur(a)),' herum und sind danach noch ',N(b+' Minuten'),' auf dem Spielplatz. Wir haben ',N('3 Tickets',0),' gekauft. Jetzt ist es ',N(tod(now)+' Uhr'),'. Um wie viel Uhr sind wir in den Zoo gegangen?'],
+ ges:['die Uhrzeit, wann wir in den Zoo gegangen sind','wie lange wir im Zoo waren','wie viele Tickets wir brauchen'],
+ steps:[{l:`Zeit im Zoo insgesamt: ${dur(a)} + ${b} min`,ty:'hm',a:a+b,h:'Zähl die Zeiten zusammen. 60 min = 1 h.'},{l:`${tod(now)} Uhr − ${dur(a+b)}`,ty:'time',a:st,h:'Rechne rückwärts von jetzt.'}],
+ ant:[`Wir sind um ${tod(st)} Uhr in den Zoo gegangen.`,`Wir sind um ${tod(now+a+b)} Uhr in den Zoo gegangen.`,`Wir waren ${dur(a+b)} im Zoo.`]}},
+faesser(){const f=pick([25,40,45,50,60,75,80]),n=R(120,950),Lt=n*f;
+ return {text:[N(fN(Lt)+' Liter'),' Apfelsaft aus einem großen Tank werden in kleinere Fässer abgefüllt. Jedes Fass fasst ',N(f+' Liter'),'. Ein Arbeiter braucht ',N('3 Minuten',0),' für ein Fass. Wie viele Fässer werden voll?'],
+ ges:['die Anzahl der Fässer','wie viel Liter in ein Fass passen','wie lange das Abfüllen dauert'],
+ steps:[{l:`${fN(Lt)} : ${f}`,ty:'num',u:'Fässer',a:n,h:`Schriftlich teilen (gern auf Papier)! Probe: Ergebnis · ${f} muss ${fN(Lt)} ergeben.`}],
+ ant:[`Es werden ${n} Fässer voll.`,`Es werden ${fN(Lt)} Fässer voll.`,`In jedes Fass passen ${f} Liter.`]}},
+schwelle(){const n=pick([120,160,240,320,400]),w=R(10,24)*5,mx=n*w;
+ return {text:['Ein Lastzug darf höchstens ',N(fN(mx)+' kg'),' laden. Er hat ',N('18 Räder',0),'. Es sollen ',N(n+' Betonschwellen'),' transportiert werden. Wie schwer darf eine Schwelle höchstens sein?'],
+ ges:['das Höchstgewicht einer Schwelle','wie viele Schwellen auf den Lastzug passen','wie viele Räder der Lastzug hat'],
+ steps:[{l:`${fN(mx)} kg : ${n}`,ty:'num',u:'kg',a:w,h:`Teile schriftlich. Tipp: Bei ${n} kannst du erst durch 10 und dann durch ${n/10} teilen.`}],
+ ant:[`Eine Schwelle darf höchstens ${w} kg wiegen.`,`Eine Schwelle darf höchstens ${fN(mx)} kg wiegen.`,`Es passen ${n} Schwellen auf den Lastzug.`]}},
+brot(){const e=R(21,34),sec=e*60,rest=e-20,fb=20-rest;
+ return {text:['Ben braucht für sein Pausenbrot ',N(fN(sec)+' Sekunden'),'. Die erste Pause dauert ',N('20 Minuten'),', die zweite auch ',N('20 Minuten',1),'. In der ersten Pause isst er die ganze Zeit. In der zweiten isst er fertig und spielt dann Fußball. Er hat ',N('3 Freunde',0),' dabei. Wie viele Minuten kann er Fußball spielen?'],
+ ges:['wie viele Minuten er Fußball spielt – eine Zeitspanne','wann die Pause beginnt – ein Zeitpunkt','wie viele Freunde mitspielen'],
+ steps:[{l:`${fN(sec)} s in Minuten`,ty:'num',u:'min',a:e,h:'Teile durch 60.'},{l:`So lange isst er noch in der 2. Pause: ${e} min − 20 min`,ty:'num',u:'min',a:rest,h:'Die ersten 20 Minuten hat er schon gegessen.'},{l:`Fußball: 20 min − ${rest} min`,ty:'num',u:'min',a:fb,h:'Die zweite Pause dauert 20 Minuten.'}],
+ ant:[`Ben kann ${fb} Minuten Fußball spielen.`,`Ben kann ${rest} Minuten Fußball spielen.`,`Ben braucht ${e} Minuten für sein Brot.`]}},
+maja(){const km=pick([4.5,5,6,6.5,7,7.5,8]),st=pick([2,2.5]),dm=Math.round(km*10000),sd=st*10,c=dm/sd;
+ return {text:['Maja fährt mit dem Fahrrad zu ihrer Tante, die ',N(fD(km)+' km'),' entfernt wohnt. Bei jedem Tritt in die Pedale kommt sie ',N(fD(st)+' m'),' weit. Ihr Fahrrad hat ',N('21 Gänge',0),'. Wie oft muss sie in die Pedale treten, bis sie ankommt?'],
+ ges:['wie oft sie in die Pedale tritt – eine Anzahl','wie weit die Tante weg wohnt','wie lange die Fahrt dauert'],
+ steps:[{l:`${fD(km)} km in dm`,ty:'num',u:'dm',a:dm,h:'1 km = 1000 m und 1 m = 10 dm – also 1 km = 10 000 dm.'},{l:`${fD(st)} m in dm`,ty:'num',u:'dm',a:sd,h:'1 m = 10 dm.'},{l:`${fN(dm)} dm : ${sd} dm`,ty:'num',u:'mal',a:c,h:sd===20?'Teile schriftlich. Tipp: erst durch 10, dann durch 2.':'Teile schriftlich. Tipp: 100 : 25 = 4.'}],
+ ant:[`Maja muss ${fN(c)}-mal in die Pedale treten.`,`Maja muss ${fN(c/10)}-mal in die Pedale treten.`,`Die Tante wohnt ${fD(km)} km entfernt.`]}},
+bruecke(){const n=pick([120,140,160,180,200]),kg=pick([25,40,50]),le=pick([6,6.5,7,7.5,8]),li=pick([12,14,15,16]),ld=n*kg,lt=ld/1000,tot=+(le+lt).toFixed(3),ok=tot<=li;
+ return {text:['Ein Baustoffhändler liefert ',N(n+' Säcke'),' Zement zu je ',N(kg+' kg'),'. Sein LKW wiegt leer schon ',N(fD(le)+' t'),' und hat ',N('6 Achsen',0),'. Darf er beladen über eine Brücke fahren, die höchstens ',N(li+' t'),' tragen kann?'],
+ ges:['ob der LKW über die Brücke fahren darf','wie viel ein Sack wiegt','wie viele Achsen der LKW hat'],
+ steps:[{l:`Ladung: ${n} · ${kg} kg`,ty:'num',u:'kg',a:ld,h:`Rechne ${n} · ${kg}.`},{l:`Ladung in Tonnen: ${fN(ld)} kg`,ty:'num',u:'t',a:lt,h:'1 t = 1000 kg – teile durch 1000.'},{l:`Gesamtgewicht: ${fD(le)} t + ${fD(lt)} t`,ty:'num',u:'t',a:tot,h:'Leergewicht und Ladung zusammenzählen.'}],
+ ant:[ok?`Ja, ${fD(tot)} t sind nicht mehr als ${li} t – er darf fahren.`:`Nein, ${fD(tot)} t sind mehr als ${li} t – er darf nicht über die Brücke.`,ok?`Nein, ${fD(tot)} t sind zu schwer für die Brücke.`:`Ja, er darf fahren, weil die Ladung nur ${fD(lt)} t wiegt.`,`Die Ladung wiegt ${fN(ld)} kg.`]}},
+anna(){const ri=R(12,30),pa=R(3,6),wa=R(2,5),st=pick([465,480]),ea=pick([5,10,15]),su=ri+pa+wa,ar=st-ea,lv=ar-su;
+ return {text:['Anna fährt mit dem Fahrrad zur Schule. Die Fahrt dauert ',N(ri+' Minuten'),'. Das Abstellen und Abschließen dauert ',N(pa+' Minuten'),'. Bis zum Klassenraum braucht sie noch ',N(wa+' Minuten'),'. Ihr Fahrrad ist ',N('3 Jahre',0),' alt. Der Unterricht beginnt um ',N(tod(st)+' Uhr'),'. Anna möchte ',N(ea+' Minuten'),' vor Beginn im Klassenraum sein. Wann muss sie spätestens losfahren?'],
+ ges:['die Uhrzeit, wann sie losfahren muss – ein Zeitpunkt','wie lange der Schulweg dauert','wann der Unterricht beginnt'],
+ steps:[{l:`Ganzer Weg: ${ri} min + ${pa} min + ${wa} min`,ty:'num',u:'min',a:su,h:'Alle Zeiten für den Weg zusammenzählen.'},{l:`Ankommen: ${tod(st)} Uhr − ${ea} min`,ty:'time',a:ar,h:'Sie will früher da sein – also abziehen.'},{l:`Losfahren: ${tod(ar)} Uhr − ${su} min`,ty:'time',a:lv,h:'Rechne rückwärts.'}],
+ ant:[`Anna muss spätestens um ${tod(lv)} Uhr losfahren.`,`Anna muss spätestens um ${tod(st-su)} Uhr losfahren.`,`Anna braucht ${su} Minuten zur Schule.`]}},
+lkw(){const st=R(96,120)*5,en=R(12,60)*5+1440,p1s=R(180,204)*5+R(0,4),p1=R(20,55),p2s=R(272,282)*5,p2=R(45,100),tot=en-st,dr=tot-p1-p2;
+ return {text:['Ein LKW beginnt seine Fahrt um ',N(tod(st)+' Uhr'),' und kommt am nächsten Tag um ',N(tod(en)+' Uhr'),' an. Der Fahrer macht Pausen von ',N(tod(p1s)+' bis '+tod(p1s+p1)+' Uhr'),' und von ',N(tod(p2s)+' bis '+tod(p2s+p2)+' Uhr'),'. Er hat ',N('40 t',0),' geladen. Wie lang ist die reine Fahrzeit?'],
+ ges:['die reine Fahrzeit – eine Zeitspanne','wann der LKW ankommt','wie schwer die Ladung ist'],
+ steps:[{l:`Ganze Zeit: ${tod(st)} Uhr bis ${tod(en)} Uhr am nächsten Tag`,ty:'hm',a:tot,h:'Rechne erst bis Mitternacht (24:00 Uhr), dann den Rest am nächsten Tag dazu.'},{l:`1. Pause: ${tod(p1s)} bis ${tod(p1s+p1)} Uhr`,ty:'num',u:'min',a:p1,h:'Ergänze die Minuten.'},{l:`2. Pause: ${tod(p2s)} bis ${tod(p2s+p2)} Uhr`,ty:'num',u:'min',a:p2,h:'Geht über Mitternacht? Erst bis 0:00, dann weiter. Ergebnis in Minuten!'},{l:`Reine Fahrzeit: ${dur(tot)} − ${p1} min − ${p2} min`,ty:'hm',a:dr,h:'Zieh beide Pausen ab. Tipp: Zähl die Pausen erst zusammen.'}],
+ ant:[`Die reine Fahrzeit beträgt ${dur(dr)}.`,`Die reine Fahrzeit beträgt ${dur(tot)}.`,`Der LKW kommt um ${tod(en)} Uhr an.`]}},
+schule(){const s=pick([465,480]),m=R(26,40)*10,now=s+m,tn=now+R(9,20)*10;
+ return {text:['Ben war heute genau ',N(m+' Minuten'),' in der Schule. Die Schule hat um ',N(tod(s)+' Uhr'),' angefangen. Um ',N(tod(tn)+' Uhr'),' hat er Tennistraining. Er hat ',N('2 Schläger',0),'. Wie viele Minuten bleiben ihm nach der Schule bis zum Training?'],
+ ges:['die Minuten bis zum Training – eine Zeitspanne','wann die Schule endet – ein Zeitpunkt','wie viele Schläger er hat'],
+ steps:[{l:`${m} min in h und min`,ty:'hm',a:m,h:'Teile durch 60.'},{l:`Schulschluss: ${tod(s)} Uhr + ${dur(m)}`,ty:'time',a:now,h:'Erst die Stunden, dann die Minuten dazu.'},{l:`Von ${tod(now)} Uhr bis ${tod(tn)} Uhr`,ty:'num',u:'min',a:tn-now,h:'Ergänze bis zur vollen Stunde und dann weiter. Ergebnis in Minuten!'}],
+ ant:[`Ben bleiben ${tn-now} Minuten bis zum Training.`,`Ben bleiben ${dur(tn-s)} bis zum Training.`,`Die Schule endet um ${tod(now)} Uhr.`]}}
+};
+function stepField(ty,u){return ty==='hm'?HM():ty==='time'?TI():`${ID('x',5)} ${u}`}
+function stepCheck(ty,v,a){if(ty==='hm'){if(v.h*60+v.m!==a)return false;return v.m<60?true:'Fast! 60 min sind 1 h – wandle noch um.'}if(ty==='time')return v.h<24&&v.m<60&&v.h*60+v.m===md(a);return Math.abs(v.x-a)<1e-6}
+const stepVal=(ty,a,u)=>ty==='hm'?dur(a):ty==='time'?tod(a)+' Uhr':fD(a)+' '+u;
+function detektiv(l){
+  const k=pick(l===1?['arzt','zoo','brot','schule','fahrt','maja','anna','bruecke']:l===2?['fahrt','bahn','rad','faesser','schule','zoo','brot','maja','anna','bruecke','lkw']:['bahn','rad','faesser','schwelle','fahrt','brot','maja','bruecke','lkw','anna']);
+  const C=CASES[k]();
+  return {mount(el,done){
+    let ph=0,si=0,tries=0,errs=0;const need=C.text.filter(x=>typeof x==='object'&&x.n).length;
+    const gesOrder=shuffle([0,1,2]),antOrder=shuffle([0,1,2]);
+    el.innerHTML=`<div class="card"><div class="steps">${['Gegeben','Gesucht','Rechnung','Antwort'].map(x=>`<span>${x}</span>`).join('')}</div><p class="case">${C.text.map((x,i)=>typeof x==='string'?x:`<button class="tok" data-i="${i}">${x.t}</button>`).join('')}</p><div class="note"></div><div class="work"></div><div class="fb"></div></div>`;
+    const work=el.querySelector('.work'),fb=el.querySelector('.fb'),note=el.querySelector('.note'),toks=[...el.querySelectorAll('.tok')];
+    const chips=()=>el.querySelectorAll('.steps span').forEach((s,i)=>s.className=i<ph?'done':i===ph?'on':'');
+    const addNote=h=>note.insertAdjacentHTML('beforeend',`<div>${h}</div>`);
+    toks.forEach(t=>t.onclick=()=>{if(ph===0)t.classList.toggle('sel')});
+    const wrong=(h)=>{tries++;beep(false);if(tries<2){fb.innerHTML=msg('warn',h);return false}errs++;tries=0;return true};
+    function render(){chips();fb.innerHTML='';
+      if(ph===0){work.innerHTML=`<p class="stp">Tippe alle Angaben an, die du zum Rechnen brauchst. Vorsicht, es ist eine unwichtige dabei!</p><div class="acts"><button class="btn go">Prüfen</button></div>`;
+        work.querySelector('.go').onclick=()=>{const sel=toks.filter(t=>t.classList.contains('sel'));const ok=toks.every(t=>t.classList.contains('sel')===!!C.text[+t.dataset.i].n);
+          if(ok||wrong(`Noch nicht ganz. Du brauchst genau ${need} Angaben – alles, was mit der Frage zu tun hat.`)){toks.forEach(t=>{const n=!!C.text[+t.dataset.i].n;t.classList.toggle('sel',n);if(!n)t.classList.add('extra')});addNote(`<span class="k">geg.:</span> ${toks.filter(t=>C.text[+t.dataset.i].n).map(t=>t.textContent).join(', ')}`);ph=1;tries=0;render()}void sel}}
+      if(ph===1){work.innerHTML=`<p class="stp">Was ist <b>gesucht</b>?</p><div class="opts">${gesOrder.map(i=>`<button class="opt" data-i="${i}">${C.ges[i]}</button>`).join('')}</div>`;
+        work.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0||wrong('Lies die Frage am Ende nochmal genau!')){addNote(`<span class="k">ges.:</span> ${C.ges[0]}`);ph=2;si=0;tries=0;render()}else b.classList.add('wrong')})}
+      if(ph===2){const st=C.steps[si];work.innerHTML=`<div class="stp">Rechnung ${C.steps.length>1?`${si+1} von ${C.steps.length}`:''}<div style="font-weight:600">${st.l}</div><div class="eq">= ${stepField(st.ty,st.u)}</div></div><div class="acts"><button class="btn go">Prüfen</button><button class="btn ghost small hb">Tipp</button></div>`;
+        const ins=[...work.querySelectorAll('input')];ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')chk()}));
+        work.querySelector('.hb').onclick=()=>fb.innerHTML=msg('info',st.h);
+        const chk=()=>{const v={};ins.forEach(i=>v[i.dataset.k]=num(i.value));if(ins.some(i=>i.value.trim()==='')){fb.innerHTML=msg('warn','Fülle erst alle Felder aus.');return}
+          const r=stepCheck(st.ty,v,st.a);if(typeof r==='string'){fb.innerHTML=msg('warn',r);return}
+          if(r||wrong(st.h)){if(!r)fb.innerHTML=msg('no',`Richtig ist: <b>${stepVal(st.ty,st.a,st.u)}</b>`);addNote(`<span class="k">R:</span> ${st.l} = <b>${stepVal(st.ty,st.a,st.u)}</b>`);si++;tries=0;if(si>=C.steps.length)ph=3;setTimeout(render,r?0:1300)}};
+        work.querySelector('.go').onclick=chk}
+      if(ph===3){work.innerHTML=`<p class="stp">Wähle den passenden <b>Antwortsatz</b>:</p><div class="opts">${antOrder.map(i=>`<button class="opt" data-i="${i}">${C.ant[i]}</button>`).join('')}</div>`;
+        work.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0||wrong('Passt der Satz wirklich zur Frage und zu deinem Ergebnis?')){addNote(`<span class="k">A:</span> ${C.ant[0]}`);ph=4;chips();work.innerHTML='';fb.innerHTML=msg(errs?'warn':'ok',errs?'Fall gelöst! Schau dir die Rechnung im Notizblock nochmal an.':'Fall gelöst! '+pick(PRAISE));done({ok:errs<=1,first:errs===0})}else b.classList.add('wrong')})}
+    }
+    render();
+  }};
+}
+
+/* ---------- Generischer Aufgaben-Ablauf ---------- */
+function runGeneric(el,t,done,exam){
+  el.innerHTML=`<div class="card task"><div class="q">${t.q}</div>${t.opts?`<div class="opts">${t.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`:''}<div class="fb"></div>${t.opts?'':`<div class="acts"><button class="btn go">Prüfen</button>${t.hint&&!exam?'<button class="btn ghost small hb">Tipp</button>':''}</div>`}</div>`;
+  if(t.init)t.init(el);
+  const card=el.querySelector('.card'),fb=el.querySelector('.fb'),ins=[...el.querySelectorAll('input[data-k]')];
+  let tries=0,fin=false;
+  const finish=ok=>{fin=true;ins.forEach(i=>i.disabled=true);const a=el.querySelector('.acts');if(a)a.remove();el.querySelectorAll('[data-j]').forEach(b=>b.disabled=true);done({ok,first:ok&&tries===0})};
+  const bad=()=>{tries++;beep(false);card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')};
+  if(t.opts){el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;const i=+b.dataset.i;if(i===t.ans){b.classList.add('right');fb.innerHTML=msg('ok',pick(PRAISE)+' '+t.sol);finish(true)}else{b.classList.add('wrong');bad();el.querySelectorAll('.opt')[t.ans].classList.add('right');fb.innerHTML=msg('no',t.sol);finish(false)}});return}
+  const hb=el.querySelector('.hb');if(hb)hb.onclick=()=>fb.innerHTML=msg('info',t.hint);
+  const go=()=>{if(fin)return;const v={};ins.forEach(i=>v[i.dataset.k]=num(i.value));
+    if(ins.some(i=>i.value.trim()==='')){fb.innerHTML=msg('warn','Fülle erst alle Felder aus.');return}
+    const r=t.check(v);
+    if(r===true){fb.innerHTML=msg('ok',pick(PRAISE)+(tries?'<br>'+t.sol:''));finish(true);return}
+    if(typeof r==='string'){fb.innerHTML=msg('warn',r);return}
+    bad();if(tries<2&&!exam)fb.innerHTML=msg('warn','Noch nicht ganz. '+(t.hint||'')+' Versuch es nochmal!');else{fb.innerHTML=msg('no','So geht es:<br>'+t.sol);finish(false)}};
+  el.querySelector('.go').onclick=go;
+  ins.forEach((i,n)=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){if(ins[n+1]&&ins[n+1].value==='')ins[n+1].focus();else go()}}));
+}
+
+const GEN={mass:l=>Math.random()<(l===3?.1:.22)?unitMC():massConv(l),groessen:l=>{const t=pick(l===1?['chain','round','calc','calc','may']:['chain','round','calc','calc','scale','scale','may']);return t==='chain'?chainTask(l):t==='round'?roundTask(l):t==='calc'?grCalc(l):t==='may'?mayRoundMC():scaleTask()},uhr:l=>Math.random()<.5?clockRead(l):clockSet(l),einheit:l=>einheit(l),zug:l=>zug(l),labor:l=>labor(l),tresor:l=>tresor(l),sort:()=>Math.random()<.75?sortRound():sortMC(),detektiv:l=>detektiv(l)};
+
+/* ---------- Bildschirme ---------- */
+let cur=null;
+function showMap(){
+  cur=null;const all=ST.every(k=>S.st[k].g>0),cnt=ST.filter(k=>S.st[k].g>0).length;
+  app.innerHTML=`<a class="allg" href="../">← Alle Lernspiele</a><div class="hero"><div class="top" style="margin:0"><h1 style="flex:1">Zeitreise-Akademie</h1><span class="stars">★ <b>${S.stars}</b></span></div>
+  <p>${S.name?`Hallo ${esc(S.name)}! `:''}${all?'Die Zeitmaschine läuft wieder! Sammle weitere Zahnräder und knack die Generalprobe.':`Professor Ticks Zeitmaschine ist kaputt: <b>${ST.length-cnt} Zahnr${ST.length-cnt===1?'ad fehlt':'äder fehlen'}</b>. Jede Station schenkt dir eins.`}</p></div>
+  ${machineSVG()}
+  ${S.name?'':`<div class="card" style="margin-bottom:12px"><b>Wie heißt du, Zeitreisende?</b><div class="welcome"><input class="in nm" maxlength="20" placeholder="Dein Name" autocomplete="off"><button class="btn cor okn">Los geht's</button></div></div>`}
+  <div class="grid">${ST.map(k=>{const m=META[k],s=S.st[k];return `<button class="tile" data-k="${k}" style="--sc:${m.c}"><span class="ico">${ICO[k]}</span><span style="flex:1"><b>${m.n}</b><small>${m.s}</small><span class="mini"><span class="bar"><i style="width:${s.p/8*100}%"></i></span><span class="lv">Stufe ${s.lvl}${s.g?' · '+s.g+'×⚙':''}</span></span></span></button>`}).join('')}</div>
+  <div class="extra"><button class="tile ex"><span><b>Generalprobe</b><small>12 gemischte Aufgaben wie in der Arbeit${S.best.exam>=0?` · Bestwert ${S.best.exam}/12`:''}</small></span></button><button class="tile stt"><span><b>Mein Training</b><small>Was kann ich schon gut?</small></span></button></div>
+  <div class="foot"><span id="sync">${syncTxt()}</span><button class="btn ghost small snd">Ton ${S.sound?'an':'aus'}</button></div>`;
+  app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>openStation(b.dataset.k));
+  app.querySelector('.ex').onclick=startExam;app.querySelector('.stt').onclick=showStats;
+  app.querySelector('.snd').onclick=()=>{S.sound=!S.sound;save();showMap()};
+  const ok=app.querySelector('.okn');if(ok){const go=()=>{const v=app.querySelector('.nm').value.trim();if(v){S.name=v;save();showMap()}};ok.onclick=go;app.querySelector('.nm').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+  window.scrollTo(0,0);
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function topBar(title,ico,col,sub){return `<div class="top" style="--sc:${col}"><button class="btn ghost small back">‹ Karte</button><div class="ttl">${ico||''}<div><h2>${title}</h2>${sub?`<small class="sub">${sub}</small>`:''}</div></div><span class="stars">★ <b class="sv">${S.stars}</b></span></div>`}
+function openStation(k){
+  cur=k;const m=META[k],s=S.st[k];
+  app.innerHTML=`<div style="--sc:${m.c}">${topBar(m.n,ICO[k],m.c,'Stufe '+s.lvl+' von 3')}<div class="charge"><div class="bar"><i class="bi" style="width:${s.p/8*100}%"></i></div>${gearSVG(m.c,s.g>0)}</div><p class="intro">${m.intro}</p><div id="stage"></div></div>`;
+  app.querySelector('.back').onclick=showMap;nextTask();window.scrollTo(0,0);
+}
+function nextTask(){const t=GEN[cur](S.st[cur].lvl),el=document.getElementById('stage');const cb=r=>afterTask(r);if(t.mount)t.mount(el,cb);else runGeneric(el,t,cb);
+  const f=el.querySelector('input');if(f&&matchMedia('(pointer:fine)').matches)f.focus({preventScroll:true})}
+function afterTask(res){
+  const k=cur,st=S.st[k];record(k,res.ok);
+  if(res.ok){beep(true);S.stars+=res.first?2:1;st.p+=res.units===undefined?1:res.units}
+  let gear=false;if(st.p>=8){st.p=0;st.g++;st.lvl=Math.min(3,st.lvl+1);gear=true}
+  save();
+  const sv=app.querySelector('.sv');if(sv)sv.textContent=S.stars;const bi=app.querySelector('.bi');if(bi)bi.style.width=(st.p/8*100)+'%';const sub=app.querySelector('.sub');if(sub)sub.textContent='Stufe '+st.lvl+' von 3';
+  const el=document.getElementById('stage');el.insertAdjacentHTML('beforeend','<div class="nextw"><button class="btn big cor nx">Nächste Aufgabe →</button></div>');
+  const nx=el.querySelector('.nx');nx.onclick=()=>{nextTask();window.scrollTo({top:0,behavior:'smooth'})};
+  if(gear)celebrate(k);else nx.focus({preventScroll:true});
+}
+function confetti(){const cs=['#ffc93c','#ff6b4a','#6ec6ff','#7be0b6','#ff8fb1','#b9a2ff'];for(let i=0;i<70;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(cs);d.style.animationDuration=(1.6+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+function celebrate(k){
+  const m=META[k],s=S.st[k],all=ST.every(x=>S.st[x].g>0);confetti();beep(true);
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="card"><svg viewBox="0 0 40 40" class="spin"><path d="${gearPath(20,20,18)}" fill="${m.c}" fill-rule="evenodd" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/></svg><h2 style="margin:10px 0 6px">Zahnrad gewonnen!</h2><p style="margin:0 0 14px">${all&&s.g===1?'<b>Alle ${ST.length} Zahnräder sind drin – die Zeitmaschine läuft!</b> ':''}${s.lvl>1&&s.g<3?`Im ${m.n} wartet jetzt <b>Stufe ${s.lvl}</b> – etwas kniffliger!`:'Du bist hier ein echter Profi!'}</p><button class="btn big cor">Weiter</button></div>`;
+  document.body.appendChild(o);o.querySelector('button').onclick=()=>o.remove();
+}
+/* Generalprobe */
+function startExam(){
+  const lv=k=>Math.max(2,S.st[k].lvl);
+  const list=shuffle([()=>einheit(lv('einheit'),true),()=>einheit(3,true),()=>massConv(lv('mass')),()=>massConv(3),()=>grCalc(2),()=>labor(lv('labor')),()=>labor(lv('labor')),()=>zug(lv('zug'),true),()=>zug(lv('zug'),true),()=>clockRead(2),()=>quickDiv(),()=>sortMC()]);
+  const order=list,res=[];let i=0;
+  const topicOf=f=>{const s=f.toString();return s.includes('einheit')?'einheit':s.includes('labor')?'labor':s.includes('zug')?'zug':s.includes('clockRead')?'uhr':s.includes('quickDiv')?'tresor':s.includes('massConv')?'mass':s.includes('grCalc')?'groessen':'sort'};
+  app.innerHTML=`${topBar('Generalprobe','','#ffc93c','Wie in der Mathearbeit – jede Aufgabe nur ein Versuch')}<div class="charge"><div class="bar"><i class="bi" style="width:0%"></i></div><b class="cnt">1/${order.length}</b></div><div id="stage"></div>`;
+  app.querySelector('.back').onclick=showMap;
+  const run=()=>{const el=document.getElementById('stage');const f=order[i];runGeneric(el,f(),r=>{res.push([topicOf(f),r.ok]);record(topicOf(f),r.ok);if(r.ok)beep(true);
+      app.querySelector('.bi').style.width=(res.length/order.length*100)+'%';
+      el.insertAdjacentHTML('beforeend',`<div class="nextw"><button class="btn big cor nx">${i<order.length-1?'Weiter →':'Auswertung'}</button></div>`);
+      el.querySelector('.nx').onclick=()=>{i++;if(i<order.length){app.querySelector('.cnt').textContent=(i+1)+'/'+order.length;run();window.scrollTo({top:0,behavior:'smooth'})}else examEnd(res)}},true)};
+  run();window.scrollTo(0,0);
+}
+function examEnd(res){
+  const sc=res.filter(r=>r[1]).length,tot=res.length;const best=sc>S.best.exam;if(best)S.best.exam=sc;S.stars+=sc;save();if(sc>=res.length-2)confetti();
+  const weak=[...new Set(res.filter(r=>!r[1]).map(r=>r[0]))];
+  const txt=sc===tot?'Perfekt! Du bist bestens vorbereitet.':sc>=tot-2?'Sehr gut! Fast alles richtig.':sc>=tot*0.6?'Gut! Ein paar Sachen kannst du noch üben.':'Weiter üben – das wird!';
+  document.getElementById('stage').innerHTML=`<div class="card" style="text-align:center"><div class="target" style="font-size:56px">${sc}/${tot}</div><h2 style="margin:6px 0">${txt}</h2>${best?'<p style="margin:0">Neuer Bestwert!</p>':''}<p style="margin:6px 0 0">+${sc} Sterne</p></div>
+  ${weak.length?`<div class="card" style="margin-top:14px"><b>Hier lohnt sich noch Training:</b><div class="grid" style="margin-top:10px">${weak.map(k=>`<button class="tile" data-k="${k}" style="--sc:${META[k].c};box-shadow:none;border:2px solid var(--line)"><span class="ico">${ICO[k]}</span><span><b>${META[k].n}</b><small>${META[k].s}</small></span></button>`).join('')}</div></div>`:''}
+  <div class="nextw"><button class="btn big again">Nochmal</button></div>`;
+  app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>openStation(b.dataset.k));app.querySelector('.again').onclick=startExam;app.querySelector('.sv').textContent=S.stars;
+}
+function showStats(){
+  const rows=ST.map(k=>{const s=S.stats[k]||[0,0],n=s[0]+s[1],p=n?Math.round(s[0]/n*100):0;return {k,s,n,p}});
+  const tried=rows.filter(r=>r.n>=3).sort((a,b)=>a.p-b.p);
+  app.innerHTML=`${topBar('Mein Training','','#ffc93c','')}<div class="card">${rows.map(r=>`<div class="st-row" style="--sc:${META[r.k].c}"><span style="color:${META[r.k].c};filter:brightness(.8)">${ICO[r.k]}</span><div><b>${META[r.k].n}</b><div class="bar"><i style="width:${r.p}%"></i></div></div><span class="pct">${r.n?`${r.p} %<br><small>${r.s[0]} von ${r.n}</small>`:'<small>noch nicht geübt</small>'}</span></div>`).join('')}</div>
+  ${tried.length?`<div class="card" style="margin-top:14px"><b>Tipp:</b> Am meisten lohnt sich gerade der <b>${META[tried[0].k].n}</b> (${META[tried[0].k].s}).</div>`:''}
+  <div class="card" style="margin-top:14px"><b>Spielstand-Code</b><p style="margin:4px 0 8px;color:var(--mut)">Zur Sicherheit: Code kopieren und z. B. in eine Notiz legen. Mit „Code laden“ holst du den Spielstand zurück – auch auf einem anderen Gerät.</p><textarea class="in code" rows="3" style="width:100%;font-size:13px;text-align:left;font-weight:500"></textarea><div class="acts"><button class="btn small cpy">Code anzeigen & kopieren</button><button class="btn small ghost ld">Code laden</button></div><div class="cmsg"></div></div>
+  <div class="foot"><span>Rekord Zeit-Sortierer: ${S.best.sort} Punkte</span><button class="btn ghost small rst">Alles zurücksetzen</button></div>`;
+  app.querySelector('.back').onclick=showMap;
+  const ta=app.querySelector('.code'),cm=app.querySelector('.cmsg');
+  app.querySelector('.cpy').onclick=async()=>{ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.select();try{await navigator.clipboard.writeText(ta.value);cm.innerHTML=msg('ok','Kopiert!')}catch(e){cm.innerHTML=msg('info','Markiere den Code und kopiere ihn von Hand.')}};
+  app.querySelector('.ld').onclick=()=>{try{const c=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!c||!c.st)throw 0;S=fixS(c);save();cm.innerHTML=msg('ok','Spielstand geladen!');setTimeout(showMap,700)}catch(e){cm.innerHTML=msg('no','Dieser Code passt nicht. Bitte ganz einfügen.')}};
+  app.querySelector('.rst').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){S={name:'',stars:0,st:{},stats:{},best:{sort:0,exam:-1},sound:true};ST.forEach(k=>S.st[k]={p:0,lvl:1,g:0});save();showMap()}else{b.dataset.c=1;b.textContent='Wirklich? Nochmal tippen'}};
+  window.scrollTo(0,0);
+}
+showMap();
+cloudInit();
+}
+</script>
+</body>
+</html>
