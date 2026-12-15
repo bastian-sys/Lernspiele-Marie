@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Deutsch">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<meta name="claude:search" content="Ein Deutsch-Lernspiel zu den Zeitformen der Verben und zu den Wortarten: Verben, Nomen und Fälle, Adjektive, Präpositionen, Adverbien. Eine Eule führt durch einen Zauberbaum, dessen Krone die Zukunft und dessen Wurzeln die Vergangenheit zeigen. Runden mit zehn Aufgaben, Satzbau mit Wortkärtchen, Fehlerjagd und eine Generalprobe. Grammatiktrainer für die Unterstufe.">
+<meta name="claude:search" content="Ein Deutsch-Lernspiel zu den Zeitformen der Verben und zu den Wortarten: Verben, Nomen und Fälle, Adjektive, Präpositionen, Adverbien. Eine Eule führt durch einen Zauberbaum, dessen Krone die Zukunft und dessen Wurzeln die Vergangenheit zeigen. Runden mit zehn Aufgaben, Satzbau mit Wortkärtchen, Fehlerjagd und eine Generalprobe. Mit dem Arbeitsblatt Klabautermann (Tempus im Text bestimmen) und der Station Wortarten oder Satzglieder. Grammatiktrainer für die Unterstufe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +111,8 @@ mark{background:#ffe08a;color:#2a2238;border-radius:6px;padding:0 4px}
 .merk{border-radius:22px;padding:20px 22px;margin:0 0 18px;background:light-dark(#fff8e6,#2a2418);border:2px dashed var(--honey)}
 .merk h3{font-size:22px;margin-bottom:8px}
 .merk p{margin:8px 0}
+.merk .story{margin:12px 0;padding:14px 16px;border-radius:14px;background:var(--card);font-size:16px;line-height:1.75}
+.merk .story mark{padding:0 3px}
 .merk .ex{display:block;margin:6px 0;padding:8px 12px;border-radius:12px;background:var(--card)}
 .big{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:18px;padding:14px 28px;min-height:54px;font:600 20px Fredoka,sans-serif;background:var(--pra);color:#fff;box-shadow:0 4px 0 rgb(0 0 0/.18)}
 .big:active{transform:translateY(2px);box-shadow:0 2px 0 rgb(0 0 0/.18)}
@@ -358,14 +360,19 @@ const ST=[
 {id:'plq',name:'Plusquamperfekt',sub:'Tiefe Wurzeln · nachdem und bevor',c:'var(--plq)',g:'Pq',
  merk:`<h3>Das Plusquamperfekt – noch früher</h3><p>Es zeigt, was <b>vor</b> einer anderen vergangenen Sache passiert ist. Bauplan: <b>hatte/war</b> + <b>Partizip II</b>.</p><span class="ex">Er <b>hatte</b> gehustet. Sie <b>war</b> aufgesprungen.</span><p><b>Nachdem</b> + das, was zuerst war (Plusquamperfekt), danach das Präteritum:</p><span class="ex">Nachdem Kaya in den Keks gebissen hatte, verschluckte sie sich.</span><p><b>Bevor</b> + das, was später kam (Präteritum), im anderen Teil das Plusquamperfekt:</p><span class="ex">Bevor Paul Gruk beruhigen konnte, hatte seine Antenne panisch geblinkt.</span>`},
 ];
+const KSTORY=`<div class="story"><b>Klabautermann</b><br>Einst <mark>war</mark> ein Steuermann aus Ostfriesland an Bord eines englischen Schiffes, welches im Hafen von Stockholm vor Anker <mark>lag</mark>. Als er abends auf das Verdeck <mark>gegangen war</mark>, um ein wenig frische Luft zu genießen, <mark>sah</mark> er am Ende des Schiffes ein kleines rotes Männchen und ein gleiches auf dem Schiff, das daneben <mark>lag</mark>. Er <mark>merkte</mark> wohl, dass es Klabautermännchen <mark>waren</mark>, und er <mark>betrachtete</mark> sie neugierig. Da <mark>begannen</mark> die beiden ein Gespräch. „<mark>Gehst</mark> du mit in See?“, <mark>fragte</mark> der auf dem andern Schiffe. „Nein“, <mark>antwortete</mark> der auf dem Schiff des Steuermanns, „ich <mark>werde</mark> <mark>bleiben</mark>. Noch bevor das Schiff das Meer <mark>erreicht</mark>, wird es <mark>untergehen</mark>.“ „Halt!“, <mark>dachte</mark> da der Steuermann. „Wenn’s so <mark>steht</mark>, <mark>wirst</mark> du auch nicht <mark>mitfahren</mark>.“ Am anderen Morgen <mark>erzählte</mark> er dem Kapitän, was er <mark>erlebt hatte</mark>. Dieser aber und die ganze Mannschaft <mark>lachten</mark> ihn aus. Der Steuermann <mark>ließ</mark> sich jedoch nicht irremachen. Er <mark>nahm</mark> seinen Abschied von dem Schiffe und <mark>ging</mark> auf ein anderes. Als er seine Reise <mark>beendet hatte</mark> und an seinem Bestimmungsort <mark>ankam</mark>, <mark>erhielt</mark> er auch schon die Nachricht, dass sein früheres Schiff mit Mann und Maus noch im Kanal <mark>untergegangen war</mark>.</div>`;
 const ST2=[
 {id:'det',name:'Zeitform-Detektiv',sub:'Erkennen, Fehler jagen, richtig schreiben',c:'var(--det)',g:'?',
  merk:`<h3>So erkennst du die Zeitform</h3><span class="ex">nur ein Verbteil in der Gegenwart → <b>Präsens</b></span><span class="ex">ein Verbteil in der Vergangenheitsform (sang, kochte) → <b>Präteritum</b></span><span class="ex">habe/bin + Partizip II → <b>Perfekt</b></span><span class="ex">hatte/war + Partizip II → <b>Plusquamperfekt</b></span><span class="ex">werde/wirst/wird + Infinitiv → <b>Futur</b></span><p>Bei der Fehlerjagd prüfst du: Passt die Form zur Person? Stimmt haben oder sein? Steht im Futur der Infinitiv am Ende?</p>`},
+{id:'kl',name:'Klabautermann',sub:'Arbeitsblatt · Tempus im Text bestimmen',c:'#2e6f8e',g:'⚓',
+ merk:`<h3>Tempora im Text bestimmen</h3><p>Lies die Geschichte. Bei jeder markierten Verbform fragst du: Wie viele Verbteile hat sie, und welche?</p><span class="ex">nur ein Verbteil: Gegenwart → <b>Präsens</b> · Vergangenheitsform → <b>Präteritum</b></span><span class="ex">hatte/war + Partizip II → <b>Plusquamperfekt</b> · werden + Infinitiv → <b>Futur</b></span><p><b>Achtung:</b> Schreib immer <b>alle</b> Teile der Verbform auf – auch die, die nicht markiert sind (wird … untergehen). Und in der wörtlichen Rede sprechen die Figuren oft im Präsens oder Futur.</p>${KSTORY}<p>In der Runde kommen Sätze aus dem Text – und abgewandelte Sätze in anderen Zeitformen. So übst du das Erkennen, nicht das Auswendiglernen.</p>`},
 {id:'gp',name:'Generalprobe',sub:'20 Aufgaben wie die Lernlandkarte',c:'var(--gp)',g:'20',
  merk:`<h3>Generalprobe</h3><p>20 gemischte Aufgaben aus allen Zeitformen – wie die Lernlandkarte im Heft. Diesmal ohne Wiederholung. Am Ende siehst du deine Punkte:</p><span class="ex">20–15 Punkte: alles startklar</span><span class="ex">14–8 Punkte: lies die Merkzettel noch einmal genau</span><span class="ex">13–0 Punkte: übe die Äste noch einmal gründlich</span>`}];
 const SW=[
 {id:'wa',name:'Wortarten bestimmen',sub:'Die Lernlandkarte · acht Wortarten',c:'#4f8fd6',g:'Wa',
  merk:`<h3>Die acht Wortarten</h3><p><b>Veränderbar</b> sind Nomen, Artikel und Pronomen (dekliniert), Adjektive (dekliniert und gesteigert) und Verben (konjugiert).</p><p><b>Nicht veränderbar</b> sind Präpositionen, Adverbien und Konjunktionen.</p><span class="ex">Nomen: Idee, Boot · Artikel: ein, die · Pronomen: mein, sie</span><span class="ex">Adjektiv: kalt, eisig · Verb: mögen, dürfen</span><span class="ex">Präposition: unter, neben · Adverb: vorhin, hier · Konjunktion: und, weil</span>`},
+{id:'sg',name:'Wortarten oder Satzglieder?',sub:'Jedes Wort einzeln oder als Gruppe · Umstellprobe',c:'#5b7f3a',g:'SG',
+ merk:`<h3>Wortarten oder Satzglieder?</h3><p><b>Wortarten bestimmen</b> = <b>jedes Wort</b> einzeln bestimmen.</p><span class="ex"><mark>Der</mark> Artikel · <mark>Steuermann</mark> Nomen · <mark>erzählte</mark> Verb · <mark>dem</mark> Artikel · <mark>Kapitän</mark> Nomen</span><p><b>Satzglieder bestimmen</b> = <b>mehrere Wörter</b> können zusammen <b>ein</b> Satzglied sein.</p><span class="ex"><mark>Der Steuermann</mark> Subjekt · <mark>erzählte</mark> Prädikat · <mark>dem Kapitän</mark> Dativobjekt</span><p><b>Umstellprobe:</b> Stell den Satz um. Was immer zusammen wandert, ist ein Satzglied. Das Prädikat bleibt an Stelle 2.</p><span class="ex">Der Steuermann | erzählte | dem Kapitän | am anderen Morgen.<br>Am anderen Morgen | erzählte | der Steuermann | dem Kapitän.</span><p>Satzglieder findest du mit Fragen: <b>Wer oder was?</b> Subjekt · <b>Wen oder was?</b> Akkusativobjekt · <b>Wem?</b> Dativobjekt · <b>Wann? Wo? Wie?</b> adverbiale Bestimmung.</p>`},
 {id:'vb',name:'Verben konjugieren',sub:'Personalformen · Vokalwechsel · Fantasieverben',c:'#3f9a62',g:'V',
  merk:`<h3>Verben – Tätigkeitswörter</h3><p>Die Grundform heißt <b>Infinitiv</b> und endet auf -en oder -n. Im Satz bekommt das Verb eine <b>Personalform</b> – es wird <b>konjugiert</b>:</p><span class="ex">ich sprech<b>e</b> · du sprich<b>st</b> · er sprich<b>t</b> · wir sprech<b>en</b> · ihr sprech<b>t</b> · sie sprech<b>en</b></span><p>Manche Verben ändern in der 2. und 3. Person Singular den Vokal:</p><span class="ex">nehmen → du nimmst · essen → du isst · sehen → er sieht</span><p>Auch Fantasieverben kann man konjugieren: twillen → ich twille, du twillst …</p>`},
 {id:'nm',name:'Nomen und die vier Fälle',sub:'Deklinieren mit Artikel',c:'#2f9a94',g:'N',
@@ -562,6 +569,134 @@ adv(){const r=Math.random();
 };
 Object.assign(G,GW);
 
+/* ---------- Klabautermann (Arbeitsblatt „Tempora der Verben“) ---------- */
+const KT=['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur'];
+// [Textstelle mit <mark>, Zeitform, Verbform, Infinitiv, Extra-Hinweis]
+const KO=[
+['Einst <mark>war</mark> ein Steuermann aus Ostfriesland an Bord eines englischen Schiffes …','prt','war','sein'],
+['… welches im Hafen von Stockholm vor Anker <mark>lag</mark>.','prt','lag','liegen'],
+['Als er abends auf das Verdeck <mark>gegangen war</mark>, …','plq','gegangen war','gehen','Zuerst war er aufs Deck gegangen, danach sah er die Männchen. Was früher war, steht im Plusquamperfekt.'],
+['… <mark>sah</mark> er am Ende des Schiffes ein kleines rotes Männchen …','prt','sah','sehen'],
+['… und ein gleiches auf dem Schiff, das daneben <mark>lag</mark>.','prt','lag','liegen'],
+['Er <mark>merkte</mark> wohl, …','prt','merkte','merken'],
+['… dass es Klabautermännchen <mark>waren</mark> …','prt','waren','sein'],
+['… und er <mark>betrachtete</mark> sie neugierig.','prt','betrachtete','betrachten'],
+['Da <mark>begannen</mark> die beiden ein Gespräch.','prt','begannen','beginnen'],
+['„<mark>Gehst</mark> du mit in See?“','pra','gehst','gehen','In der wörtlichen Rede sprechen die Figuren in der Gegenwart, auch mitten in einer Geschichte im Präteritum.'],
+['„Gehst du mit in See?“, <mark>fragte</mark> der auf dem andern Schiffe.','prt','fragte','fragen'],
+['„Nein“, <mark>antwortete</mark> der auf dem Schiff des Steuermanns, …','prt','antwortete','antworten'],
+['„… ich <mark>werde</mark> <mark>bleiben</mark>.“','fut','werde bleiben','bleiben','Auf dem Blatt sind werde und bleiben einzeln markiert. Zusammen sind sie eine Verbform.'],
+['„Noch bevor das Schiff das Meer <mark>erreicht</mark>, …“','pra','erreicht','erreichen','Vorsicht: Hier steht kein hat davor. „erreicht“ allein ist die er-Form im Präsens (es erreicht). Mit „hat … erreicht“ wäre es Perfekt.'],
+['„… wird es <mark>untergehen</mark>.“','fut','wird untergehen','untergehen','Auf dem Blatt ist nur „untergehen“ markiert. Aber „wird“ gehört dazu: Erst wird + Infinitiv ergeben das Futur.'],
+['„Halt!“, <mark>dachte</mark> da der Steuermann.','prt','dachte','denken'],
+['„Wenn’s so <mark>steht</mark>, …“','pra','steht','stehen','Wieder wörtliche Rede – der Steuermann denkt in der Gegenwart.'],
+['„… <mark>wirst</mark> du auch nicht <mark>mitfahren</mark>.“','fut','wirst mitfahren','mitfahren'],
+['Am anderen Morgen <mark>erzählte</mark> er dem Kapitän, …','prt','erzählte','erzählen'],
+['… was er <mark>erlebt hatte</mark>.','plq','erlebt hatte','erleben','Das Erlebnis war vor dem Erzählen – darum Plusquamperfekt.'],
+['Dieser aber und die ganze Mannschaft <mark>lachten</mark> ihn aus.','prt','lachten … aus','auslachen','Das Verb heißt auslachen. Die Vorsilbe „aus“ steht am Satzende, gehört aber dazu.'],
+['Der Steuermann <mark>ließ</mark> sich jedoch nicht irremachen.','prt','ließ','lassen'],
+['Er <mark>nahm</mark> seinen Abschied von dem Schiffe …','prt','nahm','nehmen'],
+['… und <mark>ging</mark> auf ein anderes.','prt','ging','gehen'],
+['Als er seine Reise <mark>beendet hatte</mark> …','plq','beendet hatte','beenden','Erst hatte er die Reise beendet, dann erhielt er die Nachricht.'],
+['… und an seinem Bestimmungsort <mark>ankam</mark>, …','prt','ankam','ankommen','ankam kommt von ankommen (er kam an). Im Nebensatz bleibt die Vorsilbe am Verb.'],
+['… <mark>erhielt</mark> er auch schon die Nachricht, …','prt','erhielt','erhalten'],
+['… dass sein früheres Schiff mit Mann und Maus noch im Kanal <mark>untergegangen war</mark>.','plq','untergegangen war','untergehen','Das Schiff war schon untergegangen, bevor er die Nachricht erhielt.']];
+const KSIGN={pra:'Nur ein Verbteil, und zwar in der Gegenwart – Präsens.',prt:'Nur ein Verbteil in der Vergangenheitsform (Vokalwechsel oder -te) – Präteritum.',per:'Präsens von haben/sein + Partizip II – Perfekt.',plq:'hatte/war + Partizip II – Plusquamperfekt.',fut:'werden + Infinitiv – Futur.'};
+// abgewandelte Sätze aus der Geschichte: [Vorfeld, Mittelfeld, Infinitiv, Formen je Zeitform]
+const KC=[
+['Ein Steuermann','an Bord eines englischen Schiffes','sein',{pra:['ist'],prt:['war'],per:['ist','gewesen'],plq:['war','gewesen'],fut:['wird','sein']}],
+['Das Schiff','im Hafen von Stockholm vor Anker','liegen',{pra:['liegt'],prt:['lag'],per:['hat','gelegen'],plq:['hatte','gelegen'],fut:['wird','liegen']}],
+['Er','am Ende des Schiffes ein rotes Männchen','sehen',{pra:['sieht'],prt:['sah'],per:['hat','gesehen'],plq:['hatte','gesehen'],fut:['wird','sehen']}],
+['Der Steuermann','die Klabautermännchen neugierig','betrachten',{pra:['betrachtet'],prt:['betrachtete'],per:['hat','betrachtet'],plq:['hatte','betrachtet'],fut:['wird','betrachten']}],
+['Die beiden Männchen','ein Gespräch','beginnen',{pra:['beginnen'],prt:['begannen'],per:['haben','begonnen'],plq:['hatten','begonnen'],fut:['werden','beginnen']}],
+['Das Männchen','an Bord','bleiben',{pra:['bleibt'],prt:['blieb'],per:['ist','geblieben'],plq:['war','geblieben'],fut:['wird','bleiben']}],
+['Am anderen Morgen','er dem Kapitän alles','erzählen',{pra:['erzählt'],prt:['erzählte'],per:['hat','erzählt'],plq:['hatte','erzählt'],fut:['wird','erzählen']}],
+['Die ganze Mannschaft','den Steuermann','auslachen',{pra:['lacht','aus'],prt:['lachte','aus'],per:['hat','ausgelacht'],plq:['hatte','ausgelacht'],fut:['wird','auslachen']}],
+['Der Steuermann','seinen Abschied','nehmen',{pra:['nimmt'],prt:['nahm'],per:['hat','genommen'],plq:['hatte','genommen'],fut:['wird','nehmen']}],
+['Er','auf ein anderes Schiff','gehen',{pra:['geht'],prt:['ging'],per:['ist','gegangen'],plq:['war','gegangen'],fut:['wird','gehen']}],
+['Er','seine Reise','beenden',{pra:['beendet'],prt:['beendete'],per:['hat','beendet'],plq:['hatte','beendet'],fut:['wird','beenden']}],
+['Der Steuermann','an seinem Bestimmungsort','ankommen',{pra:['kommt','an'],prt:['kam','an'],per:['ist','angekommen'],plq:['war','angekommen'],fut:['wird','ankommen']}],
+['Er','eine traurige Nachricht','erhalten',{pra:['erhält'],prt:['erhielt'],per:['hat','erhalten'],plq:['hatte','erhalten'],fut:['wird','erhalten']}],
+['Das alte Schiff','im Kanal','untergehen',{pra:['geht','unter'],prt:['ging','unter'],per:['ist','untergegangen'],plq:['war','untergegangen'],fut:['wird','untergehen']}],
+['Du','auch nicht','mitfahren',{pra:['fährst','mit'],prt:['fuhrst','mit'],per:['bist','mitgefahren'],plq:['warst','mitgefahren'],fut:['wirst','mitfahren']}],
+['Die Klabautermännchen','das Unglück','ahnen',{pra:['ahnen'],prt:['ahnten'],per:['haben','geahnt'],plq:['hatten','geahnt'],fut:['werden','ahnen']}],
+['Der Kapitän','dem Steuermann nicht','glauben',{pra:['glaubt'],prt:['glaubte'],per:['hat','geglaubt'],plq:['hatte','geglaubt'],fut:['wird','glauben']}]];
+const kTxt=(c,t)=>{const f=c[3][t];return [c[0],f[0],c[1],f[1]].filter(Boolean).join(' ')+'.'};
+const kBold=(c,t)=>{const f=c[3][t];return [c[0],'<mark>'+f[0]+'</mark>',c[1],f[1]?'<mark>'+f[1]+'</mark>':''].filter(Boolean).join(' ')+'.'};
+const kForm=(c,t)=>{const f=c[3][t];return f[1]?f[0]+' … '+f[1]:f[0]};
+const KTK=['pra','prt','per','plq','fut'];
+const GK={
+kl(){const r=Math.random();
+ if(r<.38){const o=pick(KO);
+  return {kind:'mc',q:`Aus dem Text: In welcher Zeitform steht die markierte Verbform?<span class="src">${o[0]}</span>`,opts:KT,keep:1,ans:TN[o[1]],sol:`${o[2]} → ${TN[o[1]]}`,why:KSIGN[o[1]]+(o[4]?' '+o[4]:''),tag:`Klabautermann: ${o[2]}`}}
+ if(r<.48){const o=pick(KO.filter(x=>!['werde bleiben','wirst mitfahren','wird untergehen'].includes(x[2])));
+  return {kind:'fill',q:`Aus dem Text: Von welchem Verb kommt die markierte Form? Schreib den Infinitiv.<span class="src">${o[0]}</span>`,tpl:[{b:0}],ans:[[o[3]]],sol:`${o[2]} → ${o[3]}`,why:o[3]==='sein'?'„war“ und „waren“ gehören zu <b>sein</b> – nicht „ist“, das ist schon eine Präsensform.':`Der Infinitiv ist die Grundform auf -en oder -n: <b>${o[3]}</b>.`+(o[4]&&/Vorsilbe|ankommen/.test(o[4])?' '+o[4]:''),tag:`Infinitiv zu „${o[2]}“`,vb:o[3]}}
+ const c=pick(KC);
+ if(r<.72){const t=wpick(KTK,k=>({pra:3,prt:2,per:2,plq:3,fut:3})[k]);
+  return {kind:'mc',q:`Abgewandelt – in welcher Zeitform steht der Satz jetzt?<span class="src">${kBold(c,t)}</span>`,opts:KT,keep:1,ans:TN[t],sol:`${kTxt(c,t)} → ${TN[t]}`,why:KSIGN[t]+(t==='pra'&&/^(be|er|ver)/.test(c[2])&&c[3].per[1]===c[3].pra[0]?` Kein hat davor – sonst wäre es Perfekt (hat ${c[3].per[1]}).`:''),tag:`Tempus erkennen (abgewandelt): ${TN[t]}`,vb:c[2]}}
+ if(r<.9){const t=pick(['pra','per','plq','fut']),f=c[3][t],from=t==='plq'?'prt':pick(['prt','pra'].filter(x=>x!==t));
+  return {kind:'fill',q:`Schreib den Satz im <b>${TN[t]}</b>:<span class="src">${kTxt(c,from)}</span>`,tpl:[c[0],{b:0},c[1]].concat(f[1]?[{b:1}]:[]),ans:[[f[0]]].concat(f[1]?[[f[1]]]:[]),sol:kTxt(c,t),why:{pra:'Präsens: nur die Personalform in der Gegenwart.',per:'Perfekt: Präsens von haben/sein + Partizip II am Ende.',plq:'Plusquamperfekt: hatte/war + Partizip II am Ende.',fut:'Futur: werden + Infinitiv am Ende.'}[t]+(t==='per'||t==='plq'?' '+(f[0].startsWith('w')||['ist','bist'].includes(f[0])?`Bei <b>${c[2]}</b> nimmt man sein.`:`Bei <b>${c[2]}</b> nimmt man haben.`):'')+(f[1]&&t==='pra'?` Die Vorsilbe <b>${f[1]}</b> wandert ans Satzende.`:''),tag:`${TN[t]} von ${c[2]}`,vb:c[2]}}
+ const t=pick(['per','plq','fut']),right=kForm(c,t),f=c[3][t];
+ return {kind:'mc',q:`Welche Wörter gehören alle zur Verbform?<span class="src">${kTxt(c,t)}</span>`,opts:[right,f[0],f[1]],ans:right,sol:`${right} → ${TN[t]}`,why:`Im ${TN[t]} hat die Verbform zwei Teile: <b>${f[0]}</b> an zweiter Stelle und <b>${f[1]}</b> am Ende. Du schreibst immer beide auf – sonst kannst du die Zeitform nicht bestimmen.`,tag:'Alle Teile der Verbform finden',vb:c[2]}}
+};
+
+/* ---------- Wortarten oder Satzglieder? ---------- */
+const SGR={S:'Subjekt',P:'Prädikat',AO:'Akkusativobjekt',DO:'Dativobjekt',ZB:'adverbiale Bestimmung',OB:'adverbiale Bestimmung',AW:'adverbiale Bestimmung'};
+const SGO=['Subjekt','Prädikat','Akkusativobjekt','Dativobjekt','adverbiale Bestimmung'];
+const SGS=[
+'S:Ein/A Steuermann/N aus/P Ostfriesland/N | P:war/V | OB:an/P Bord/N',
+'S:Das/A Schiff/N | P:lag/V | OB:im/P Hafen/N von/P Stockholm/N',
+'ZB:Abends/Adv | P:ging/V | S:der/A Steuermann/N | OB:auf/P das/A Verdeck/N',
+'S:Der/A Steuermann/N | P:betrachtete/V | AO:die/A kleinen/Adj Männchen/N | AW:neugierig/Adj',
+'ZB:Am/P anderen/Adj Morgen/N | P:erzählte/V | S:der/A Steuermann/N | DO:dem/A Kapitän/N | AO:die/A Geschichte/N',
+'S:Das/A rote/Adj Männchen/N | P:antwortete/V | DO:dem/A Steuermann/N | ZB:sofort/Adv',
+'S:Der/A Kapitän/N | P:zeigte/V | DO:der/A Mannschaft/N | AO:die/A Karte/N',
+'S:Er/Pr | P:verließ/V | AO:das/A englische/Adj Schiff/N | ZB:am/P nächsten/Adj Tag/N',
+'ZB:Bald/Adv | P:erreichte/V | S:das/A neue/Adj Schiff/N | AO:den/A Hafen/N',
+'S:Die/A Matrosen/N | P:erzählten/V | DO:ihren/Pr Kindern/N | AO:die/A alte/Adj Sage/N',
+'S:Der/A Steuermann/N | P:las/V | AO:die/A traurige/Adj Nachricht/N | AW:langsam/Adj',
+'S:Das/A alte/Adj Schiff/N | P:sank/V | OB:im/P Kanal/N'];
+const sgParse=s=>s.split(' | ').map(g=>{const i=g.indexOf(':');return {r:g.slice(0,i),w:g.slice(i+1).split(' ').map(t=>{const j=t.lastIndexOf('/');return {w:t.slice(0,j),k:t.slice(j+1)}})}});
+const gTxt=g=>g.w.map(x=>x.w).join(' ');
+const sgLow=g=>{const t=gTxt(g);return g.w[0].k==='N'?t:t.charAt(0).toLowerCase()+t.slice(1)};
+const sgSent=gs=>cap(gs.map((g,i)=>i?sgLow(g):gTxt(g)).join(' '))+'.';
+const sgFix=gs=>gs.map(g=>({r:g.r,w:g.w.slice()}));
+function sgProbe(gs,g){const P=gTxt(gs.find(x=>x.r==='P')),S=gs.find(x=>x.r==='S'),s=sgLow(S),t=sgLow(g);
+ return {S:`Wer oder was ${P}? → ${t}`,P:`Das Prädikat ist das Verb: ${t}`,AO:`Wen oder was ${P} ${s}? → ${t}`,DO:`Wem ${P} ${s}? → ${t}`,ZB:`Wann ${P} ${s}? → ${t}`,OB:`Wo oder wohin ${P} ${s}? → ${t}`,AW:`Wie ${P} ${s}? → ${t}`}[g.r]}
+const SGQ=[
+['Was machst du bei „Wortarten bestimmen“?','Für jedes einzelne Wort die Wortart aufschreiben',['Zusammengehörende Wörter zu Gruppen zusammenfassen','Nur die Verben unterstreichen','Den Satz umstellen'],'Bei den Wortarten bekommt jedes Wort einzeln seine Bezeichnung – auch der, die, das.'],
+['Was machst du bei „Satzglieder bestimmen“?','Wörter, die zusammengehören, gemeinsam als ein Satzglied bestimmen',['Für jedes einzelne Wort die Wortart aufschreiben','Nur die Nomen suchen','Die Zeitform bestimmen'],'Ein Satzglied kann aus einem oder aus mehreren Wörtern bestehen: „dem Kapitän“ ist ein Satzglied aus zwei Wörtern.'],
+['Woran erkennst du, welche Wörter ein Satzglied bilden?','Sie bleiben bei der Umstellprobe zusammen',['Sie haben dieselbe Wortart','Sie stehen immer am Satzanfang','Sie werden alle großgeschrieben'],'Umstellprobe: Stell den Satz um. Was dabei immer zusammen wandert, ist ein Satzglied.'],
+['Aus wie vielen Wörtern kann ein Satzglied bestehen?','aus einem oder aus mehreren',['immer aus genau einem','immer aus genau zwei','immer aus mindestens drei'],'„Er“ ist ein Satzglied aus einem Wort, „ein Steuermann aus Ostfriesland“ eines aus vier Wörtern.'],
+['„dem Kapitän“ – was stimmt?','zwei Wortarten, aber ein Satzglied',['eine Wortart und ein Satzglied','zwei Wortarten und zwei Satzglieder','eine Wortart und zwei Satzglieder'],'dem = Artikel, Kapitän = Nomen. Zusammen sind sie ein Satzglied (Wem? → Dativobjekt).'],
+['„neugierig“ in „Er betrachtete sie neugierig.“ – was stimmt?','Wortart: Adjektiv · Satzglied: adverbiale Bestimmung',['Wortart: adverbiale Bestimmung · Satzglied: Adjektiv','Wortart: Adverb · Satzglied: Adverb','Wortart: Adjektiv · Satzglied: Adjektiv'],'Wortart und Satzglied sind zwei verschiedene Fragen: Was für ein Wort ist es? (Adjektiv) – und welche Aufgabe hat es im Satz? (Wie? → adverbiale Bestimmung).'],
+['Wo steht das Prädikat im Aussagesatz?','an zweiter Satzglied-Stelle',['immer ganz vorne','immer ganz am Ende','mal hier, mal dort'],'Bei der Umstellprobe wandern die anderen Satzglieder. Das Prädikat bleibt an Stelle 2.']];
+const GSG={
+sg(){const r=Math.random();
+ if(r<.14){const q=pick(SGQ);return {kind:'mc',q:q[0],opts:[q[1],...q[2]],ans:q[1],sol:q[1],why:q[3],tag:'Wortarten oder Satzglieder?'}}
+ const gs=sgParse(pick(SGS)),nW=gs.reduce((a,g)=>a+g.w.length,0),src=sgSent(gs),multi=gs.map((g,i)=>g.w.length>1&&g.r!=='P'?i:-1).filter(i=>i>=0);
+ const markG=(hiG,hiW)=>cap(gs.map((g,i)=>{let ws=g.w.map((x,j)=>(i===0&&j===0?x.w:i===0||g.w[0].k==='N'||j>0?x.w:x.w.charAt(0).toLowerCase()+x.w.slice(1)));
+   if(i===hiG&&hiW==null)return '<mark>'+ws.join(' ')+'</mark>';if(i===hiG)ws[hiW]='<mark>'+ws[hiW]+'</mark>';return ws.join(' ')}).join(' '))+'.';
+ if(r<.3){const wa=Math.random()<.5;const ans=wa?nW:gs.length,o=uniq([ans,wa?gs.length:nW,ans+1,ans-1]).slice(0,4).map(String);
+  return {kind:'mc',q:`<b>Aufgabe: ${wa?'Wortarten':'Satzglieder'} bestimmen.</b> Wie viele ${wa?'Wortarten musst du aufschreiben':'Satzglieder hat der Satz'}?<span class="src">${src}</span>`,opts:o.sort((a,b)=>a-b),keep:1,ans:String(ans),sol:`${ans} – ${gs.map(gTxt).join(' / ')}`,why:`Wortarten: Jedes der <b>${nW} Wörter</b> bekommt eine Wortart. Satzglieder: Was zusammengehört, zählt als eins – das sind <b>${gs.length} Satzglieder</b> (${gs.map(gTxt).join(' / ')}).`,tag:wa?'Wortarten zählen: jedes Wort':'Satzglieder zählen'}}
+ if(r<.46){const right=gs.map(gTxt).join(' / '),words=gs.flatMap(g=>g.w.map(x=>x.w)).join(' / ');
+  const h=pick(multi);let bad=sgFix(gs);
+  if(h>0){bad[h-1].w=bad[h-1].w.concat(bad[h].w.slice(0,1));bad[h].w=bad[h].w.slice(1)}else{bad[1].w=bad[0].w.slice(1).concat(bad[1].w);bad[0].w=bad[0].w.slice(0,1)}
+  const wrong=bad.filter(g=>g.w.length).map(gTxt).join(' / ');
+  return {kind:'mc',q:`<b>Aufgabe: Satzglieder bestimmen.</b> Welche Einteilung stimmt?<span class="src">${src}</span>`,opts:[right,words,wrong],ans:right,sol:right,why:`Mach die Umstellprobe: Was zusammen wandert, ist ein Satzglied. Jedes Wort einzeln (${nW} Teile) – das wäre die Einteilung für die <b>Wortarten</b>.`,tag:'Satzglieder abgrenzen'}}
+ if(r<.62){const gi=pick(multi),wi=rnd(gs[gi].w.length),w=gs[gi].w[wi];
+  return {kind:'mc',q:`<b>Aufgabe: Wortarten bestimmen.</b> Welche Wortart hat das markierte Wort?<span class="src">${markG(gi,wi)}</span>`,opts:WAK.map(x=>WA[x]),keep:1,ans:WA[w.k],sol:`${w.w} → ${WA[w.k]}`,why:WAWHY[w.k]+(/^(am|im)$/i.test(w.w)?` „${w.w.toLowerCase()}“ ist eine Präposition, in der ein Artikel steckt (${w.w.toLowerCase()==='am'?'an dem':'in dem'}).`:'')+` Das Wort gehört zum Satzglied „${sgLow(gs[gi])}“ – bei den Wortarten zählt aber jedes Wort einzeln.`,tag:`Wortart im Satzglied: ${WA[w.k]}`}}
+ if(r<.81){const gi=wpick(gs.map((g,i)=>i),i=>gs[i].r==='P'?.4:gs[i].w.length>1?2:1),g=gs[gi];
+  return {kind:'mc',q:`<b>Aufgabe: Satzglieder bestimmen.</b> Welches Satzglied ist markiert?<span class="src">${markG(gi)}</span>`,opts:SGO,keep:1,ans:SGR[g.r],sol:`${sgLow(g)} → ${SGR[g.r]}`,why:`Frag: ${sgProbe(gs,g)}.`+(g.w.length>1?` Alle ${g.w.length} Wörter zusammen sind <b>ein</b> Satzglied.`:'')+(g.r==='AW'?' Das Wort ist ein Adjektiv – als Satzglied ist es aber eine adverbiale Bestimmung (Wie?).':''),tag:`Satzglied: ${SGR[g.r]}`}}
+ const pi=gs.findIndex(g=>g.r==='P'),cand=gs.map((g,i)=>i).filter(i=>i!==pi&&i!==0),gi=pick(cand);
+ const ord=[gi,pi,...gs.map((g,i)=>i).filter(i=>i!==gi&&i!==pi)],right=sgSent(ord.map(i=>gs[i]));
+ const hi=pick(multi.filter(i=>i!==gi).concat(multi)),hg=gs[hi],tail=hg.w[hg.w.length-1];
+ const torn=ord.map(i=>i===hi?{r:hg.r,w:hg.w.slice(0,-1)}:gs[i]);const wrong1=cap([tail.w,...torn.map((g,i)=>gTxt(g)).map((t,i)=>torn[i].w[0]&&torn[i].w[0].k!=='N'?t.charAt(0).toLowerCase()+t.slice(1):t)].join(' '))+'.';
+ const ord2=[gi,...ord.slice(2),pi],wrong2=sgSent(ord2.map(i=>gs[i]));
+ return {kind:'mc',q:`<b>Umstellprobe:</b> Welcher Satz ist richtig umgestellt?<span class="src">${src}</span>`,opts:uniq([right,wrong1,wrong2]),ans:right,sol:right,why:`Richtig: „${sgLow(gs[gi])}“ wandert als Ganzes nach vorne, das Prädikat bleibt an Stelle 2. Reißt du ein Satzglied auseinander (wie „${tail.w}“ allein), klingt der Satz falsch – daran erkennst du, dass diese Wörter zusammengehören.`,tag:'Umstellprobe'}}
+};
+Object.assign(G,GK,GSG);
+
 /* ---------- Speichern ---------- */
 const KEY='zeitenbaum-v1',DOC='progress/deutsch';
 const fresh=()=>({v:1,best:{},stats:{},miss:{},missV:{},hist:[],upd:0});
@@ -752,7 +887,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-st]
 document.addEventListener('focusin',e=>{if(e.target.matches('#task input'))lastInput=e.target});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest&&e.target.closest('[data-st]');if(g&&!$('#home').classList.contains('hide')){e.preventDefault();return openSt(g.dataset.st)}
  if(e.target.matches('#task input')){e.preventDefault();if(R.locked)return next();const ins=[...document.querySelectorAll('#task input')],i=ins.indexOf(e.target);if(i<ins.length-1&&!ins[i+1].value)ins[i+1].focus();else check()}}});
-window.__zb={G,V,presForms,prtForms,sent,txt,errTask,PAIRS};
+window.__zb={KO,KC,SGS,sgParse,G,V,presForms,prtForms,sent,txt,errTask,PAIRS};
 renderHome();
 }
 </script>
